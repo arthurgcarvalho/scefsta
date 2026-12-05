@@ -41,12 +41,16 @@ function Profile() {
       { label: "City", value: user.city },
       { label: "State", value: user.state },
       { label: "Zip Code", value: user.zipcode },
-      { label: "Police Department", value: user.policeDept },
-      { label: "Station Number", value: user.stationNumber },
+      { label: "Organization", value: user.policeDept },
+      { label: "Unit", value: user.stationNumber },
       { label: "Transport Company", value: user.transportCompany },
       { label: "License Plate", value: user.licensePlate },
       { label: "Facility Name", value: user.facilityName },
-      { label: "Initiator Type", value: user.initiatorType },
+      {
+        label: "Initiator Type",
+        // the database's name for an initiator that is an organization
+        value: user.initiatorType === "emergency" ? "organization" : user.initiatorType,
+      },
       { label: "Account Type", value: user.accountType },
     ];
 

@@ -17,6 +17,7 @@ import { getAllTenders } from "../solidityCalls";
 import withMetaMask from "../components/WithMetaMask";
 import { getPageRoute } from "../solidityCalls";
 import { providers } from "ethers";
+import { withTripRecords } from "../tripRecord";
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -79,7 +80,12 @@ function Police() {
     setAccount(sessionStorage.getItem("accountId"));
 
     const provider = new providers.Web3Provider(window.ethereum);
-    let tempTenders = await getAllTenders(provider);
+    // with the trip records (pick-up address, level of care) of the tenders
+    // this hirer posted; the backend shows it no other hirer's records
+    let tempTenders = await withTripRecords(
+      await getAllTenders(provider),
+      sessionStorage.getItem("accountId")
+    );
     setAllTenders(tempTenders);
     setTotalTenderCnt(tempTenders.length);
 

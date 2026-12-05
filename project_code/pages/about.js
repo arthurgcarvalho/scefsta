@@ -1,20 +1,44 @@
 // Start Imports
 import React from "react";
-import {
-  Box,
-  Card,
-  CardContent,
-  Typography,
-  Chip,
-} from "@mui/material";
+import { Card, CardContent, Typography } from "@mui/material";
 import TopNavbar from "../components/TopNavbar/TopNavbar";
 import Sidebar from "../components/SideBar/Sidebar";
 import styles from "../styles/About.module.css";
 import Image from "next/image";
-import Link from "next/link";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import * as Constants from "../constants";
+
+const SECTIONS = [
+  {
+    title: "What it is",
+    body: [
+      "A marketplace for scheduled patient transportation: transfers between healthcare facilities and non-emergency medical transportation. Trips are awarded through sealed-bid auctions run by smart contracts on a public blockchain.",
+    ],
+  },
+  {
+    title: "How a trip is awarded",
+    body: [
+      "1. An initiator posts a tender for a trip and deposits the most it is willing to pay.",
+      "2. Registered transportation providers place sealed bids while bidding is open, and reveal them afterwards.",
+      "3. The lowest revealed bid wins the trip.",
+      "4. The receiving facility confirms the arrival, and the contract pays the provider the amount of its bid.",
+    ],
+  },
+  {
+    title: "Roles",
+    body: [
+      Constants.POLICE + ": the transportation hirer. Posts tenders and funds them.",
+      Constants.AMBULANCE + ": a transportation provider. Bids on tenders and carries out the trips it wins.",
+      Constants.HOSPITAL + ": the delivery verifier. Confirms that a patient has arrived.",
+      Constants.ADMIN + ": registers the other accounts.",
+    ],
+  },
+  {
+    title: "What is public",
+    body: [
+      "The blockchain records a tender's dates and amounts, the wallet addresses involved, and a commitment to the trip record. The pick-up address and the level of care stay in an off-chain database. They are shown to the initiator that posted the tender and to the providers that can bid on it, and each page checks them against the commitment.",
+    ],
+  },
+];
 
 export default function about() {
   return (
@@ -30,111 +54,26 @@ export default function about() {
             width="150"
             height="150"
           />
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            # {Constants.PROJECT_NAME}
-          </ReactMarkdown>
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            # Color Scheme
-          </ReactMarkdown>
-          <Link
-            href="https://www.medicinenet.com/medical_triage_code_tags_and_triage_terminology/views.htm"
-            passHref
-          >
-            <Chip label="Our Source" variant="outlined" />
-          </Link>
-          <Card sx={{ display: "flex" }} className={styles.colorCard}>
-            <Box sx={{ display: "flex", flexDirection: "column" }}>
-              <CardContent sx={{ flex: "1 0 auto", textAlign: "left" }}>
+          {SECTIONS.map((section) => (
+            <Card key={section.title} className={styles.aboutCard}>
+              <CardContent sx={{ textAlign: "left" }}>
                 <Typography component="div" variant="h5">
-                  Red
+                  {section.title}
                 </Typography>
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                  component="div"
-                >
-                  Reserved for patients who cannot survive without immediate
-                  treatment but who have a chance of survival.
-                </Typography>
+                {section.body.map((line) => (
+                  <Typography
+                    key={line}
+                    variant="body1"
+                    color="text.secondary"
+                    component="div"
+                    sx={{ marginTop: "0.5rem" }}
+                  >
+                    {line}
+                  </Typography>
+                ))}
               </CardContent>
-            </Box>
-            <Box sx={{ minWidth: "100px", backgroundColor: "red" }}></Box>
-          </Card>
-          <Card sx={{ display: "flex" }} className={styles.colorCard}>
-            <Box sx={{ display: "flex", flexDirection: "column" }}>
-              <CardContent sx={{ flex: "1 0 auto", textAlign: "left" }}>
-                <Typography component="div" variant="h5">
-                  Yellow
-                </Typography>
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                  component="div"
-                >
-                  Individuals who require attention (and possible later
-                  re-triage). These patients are not in any immediate danger of
-                  death.
-                </Typography>
-              </CardContent>
-            </Box>
-            <Box sx={{ minWidth: "100px", backgroundColor: "yellow" }}></Box>
-          </Card>
-          <Card sx={{ display: "flex" }} className={styles.colorCard}>
-            <Box sx={{ display: "flex", flexDirection: "column" }}>
-              <CardContent sx={{ flex: "1 0 auto", textAlign: "left" }}>
-                <Typography component="div" variant="h5">
-                  Green
-                </Typography>
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                  component="div"
-                >
-                  People who will need medical care at some point, after more
-                  critical injuries have been treated.
-                </Typography>
-              </CardContent>
-            </Box>
-            <Box sx={{ minWidth: "100px", backgroundColor: "green" }}></Box>
-          </Card>
-          <Card sx={{ display: "flex" }} className={styles.colorCard}>
-            <Box sx={{ display: "flex", flexDirection: "column" }}>
-              <CardContent sx={{ flex: "1 0 auto", textAlign: "left" }}>
-                <Typography component="div" variant="h5">
-                  Light Blue
-                </Typography>
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                  component="div"
-                >
-                  This flag is reserved for minor injuries for whom a
-                  doctor&lsquo;s care is not required. These are patients that
-                  are at a low risk.
-                </Typography>
-              </CardContent>
-            </Box>
-            <Box sx={{ minWidth: "100px", backgroundColor: "lightblue" }}></Box>
-          </Card>
-          <Card sx={{ display: "flex" }} className={styles.colorCard}>
-            <Box sx={{ display: "flex", flexDirection: "column" }}>
-              <CardContent sx={{ flex: "1 0 auto", textAlign: "left" }}>
-                <Typography component="div" variant="h5">
-                  Black
-                </Typography>
-                <Typography
-                  variant="body1"
-                  color="text.secondary"
-                  component="div"
-                >
-                  Color used for the deceased and for individual injuries&lsquo;
-                  which are so extensive that they will not be able to survive
-                  given the care that is available.
-                </Typography>
-              </CardContent>
-            </Box>
-            <Box sx={{ minWidth: "100px", backgroundColor: "black" }}></Box>
-          </Card>
+            </Card>
+          ))}
         </div>
       </div>
     </div>

@@ -9,11 +9,14 @@
 // point of the dev wallet. What it will sign is therefore narrow:
 //   * only transactions to the Accounts and Auctions contracts of the
 //     deployment this server is configured for (no plain transfers, no other
-//     contracts, no contract creation, no message signing);
+//     contracts, no contract creation);
+//   * of messages, only the sign-in challenge that this server issued to the
+//     account a moment before (session.js), word for word;
 //   * at most DEV_WALLET_MAX_VALUE_WEI attached to one transaction
 //     (default 0.01 of the native token).
 const { ethers } = require("ethers");
 const { currentDeployment } = require("./db");
+const { isOpenChallenge } = require("./session");
 
 function parseKeys(spec) {
   return (spec || "")
@@ -89,6 +92,20 @@ function registerDevWallet(app) {
     } catch (error) {
       fail(error.reason || error.shortMessage || error.message);
     }
+  });
+
+  // Signs the sign-in challenge for a test account, and nothing else: the
+  // message has to be the one session.js last issued to that account.
+  app.post("/api/dev-wallet/sign-in", async (req, res) => {
+    const { from, message } = req.body || {};
+    const account = accounts.find(
+      ({ wallet }) => wallet.address.toLowerCase() === String(from).toLowerCase()
+    );
+    if (!account) return res.status(400).json({ error: "Not a dev-wallet account" });
+    if (!isOpenChallenge(account.wallet.address, message)) {
+      return res.status(400).json({ error: "The dev wallet signs only this server's sign-in challenge" });
+    }
+    res.json({ signature: await account.wallet.signMessage(message) });
   });
 
   console.log(

@@ -54,16 +54,12 @@ contract AuctionGasTest is Test {
         uint256 revealDate;
         uint256 dueDate;
         uint256 deliveryDate;
-        string addr;
-        string city;
-        string state;
-        string zipcode;
+        bytes32 tripCommitment;
         address[] allowedHospitals;
         uint256 maxBid;
 
         address[] bidders;
         uint256 finalBid;
-        string severity;
     }
 
     // struct to hold tender information

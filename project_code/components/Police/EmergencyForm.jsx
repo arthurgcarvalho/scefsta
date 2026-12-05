@@ -115,9 +115,9 @@ export const EmergencyForm = ({
           <TextField
             type="text"
             name="policeDept"
-            label="Police Department"
+            label="Organization"
             variant="standard"
-            placeholder="Police Department"
+            placeholder="Organization"
             className={stylesP.formInput}
             required
             onChange={handleAddFormData}
@@ -125,9 +125,9 @@ export const EmergencyForm = ({
           <TextField
             type="text"
             name="station"
-            label="Station Identifier"
+            label="Unit Identifier"
             variant="standard"
-            placeholder="Police Station"
+            placeholder="Unit"
             className={stylesP.formInput}
             required
             onChange={handleAddFormData}

@@ -10,6 +10,11 @@ const {
 } = require("@openzeppelin/test-helpers");
 const BigNumber = require("bignumber.js");
 
+// A tender carries a commitment to its trip record, never
+// the record. The contract only stores the commitment, so any non-zero value
+// serves these tests.
+const TRIP_COMMITMENT = web3.utils.keccak256("a trip record, kept off chain");
+
 // the commitment that seals a bid (same value as Auctions.commitmentOf)
 const commitmentOf = (tenderId, bidder, bidVal, nonce) =>
   web3.utils.keccak256(
@@ -134,11 +139,7 @@ contract("Auctions", async (accounts) => {
         30,
         60,
         60,
-        "6729 old stagecoach road",
-        "frazeysburg",
-        "ohio",
-        "43822",
-        "critical",
+        TRIP_COMMITMENT,
         [accounts[3]],
         { from: accounts[2], value: 10000 }
       );
@@ -200,11 +201,7 @@ contract("Auctions", async (accounts) => {
         30,
         60,
         60,
-        "6729 old stagecoach road",
-        "frazeysburg",
-        "ohio",
-        "43822",
-        "critical",
+        TRIP_COMMITMENT,
         [accounts[3]],
         { from: accounts[2], value: 10000 }
       );
@@ -237,11 +234,7 @@ contract("Auctions", async (accounts) => {
         30,
         60,
         60,
-        "6729 old stagecoach road",
-        "frazeysburg",
-        "ohio",
-        "43822",
-        "critical",
+        TRIP_COMMITMENT,
         [accounts[3]],
         { from: accounts[2], value: 10000 }
       );

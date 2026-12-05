@@ -14,9 +14,9 @@
 //     date weeks away (Tenders In Progress, Incoming Patients);
 //   * tenders that are auctioned and delivered (Accepted Patients);
 //   * a reveal policy suited to a demo (DEMO_POLICY below).
-// In the backend database: a patient record with injury details for every
-// tender, the bid nonces (so the open bids can be revealed from the Dapp
-// later) and the extra users.
+// In the backend database: the trip record of every tender (its pick-up
+// address, which is never put on chain), the bid nonces (so the open bids can
+// be revealed from the Dapp later) and the extra users.
 //
 // All values come from sample-data.js. Run it once per deployment; a second
 // run adds another set of tenders but no more extra users.
@@ -35,7 +35,8 @@ const { loadAccounts } = require("./accounts");
 const { compile } = require("./compile");
 const { syncDatabase } = require("./sync-db");
 const { sealedBid, nonceToHex } = require("./sealed-bid");
-const { randomAddress, randomSeverity, randomCase, randomProfile } = require("./sample-data");
+const { randomAddress, randomProfile } = require("./sample-data");
+const { newTrip } = require("./trip-record");
 
 const DAY = 24 * 60 * 60;
 const HOUR = 60 * 60;
@@ -193,27 +194,29 @@ async function main() {
     } while (usedStreets.has(place.address));
     usedStreets.add(place.address);
     const maxBid = thousands(120, 400);
-    return { place, auctionSeconds, revealSeconds, deliverySeconds, maxBid };
+    // the record stays off chain; the tender gets its level of care and a
+    // commitment to the address
+    const trip = newTrip(net.name, deployment.auctionsAddress, place);
+    return { place, trip, auctionSeconds, revealSeconds, deliverySeconds, maxBid };
   };
   const post = (tender, label) =>
     send(
-      `posted ${label}: ${tender.place.address}, ${tender.place.city}, ${tender.place.state}`,
+      `posted ${label} (pick-up address kept off chain: ${tender.place.address}, ${tender.place.city}, ${tender.place.state})`,
       auctions.connect(signers.initiator),
       "postTender",
       [
         tender.auctionSeconds, tender.revealSeconds, tender.deliverySeconds,
-        tender.place.address, tender.place.city, tender.place.state, tender.place.zipcode,
-        randomSeverity(), facilitiesFor(),
+        tender.trip.commitment, facilitiesFor(),
       ],
       { value: tender.maxBid }
     );
-  // new tenders are told apart by their street line
+  // new tenders are told apart by their trip commitments
   const assignIds = async (tenders, firstId) => {
     for (let attempt = 0; attempt < 10; attempt++) {
       const onChain = await auctions.getAllTenders();
       for (const tender of tenders) {
         const index = onChain.findIndex(
-          (t, i) => i >= firstId && t.details.addr === tender.place.address
+          (t, i) => i >= firstId && t.details.tripCommitment === tender.trip.commitment
         );
         if (index >= 0) {
           tender.id = index;
@@ -349,26 +352,16 @@ async function main() {
 
   console.log("\n5. Backend database");
   db.close();
-  await syncDatabase(net.name); // a patient record per new tender
+  await syncDatabase(net.name); // the trip record of each new tender
   const data = new DatabaseSync(dbFile);
-  // patients added by earlier versions of the scripts have no injury details
-  const blank = data
-    .prepare("SELECT patientId, severity FROM Patients WHERE injuries IS NULL OR injuries = 'N/A'")
-    .all();
-  for (const patient of blank) {
-    const sample = randomCase(patient.severity);
-    data
-      .prepare("UPDATE Patients SET injuries = ?, mechanismOfInjury = ? WHERE patientId = ?")
-      .run(sample.injuries, sample.mechanism, patient.patientId);
-  }
   // the bid nonces, as the Dapp stores them when a bid is placed through it
   const insertSalt = data.prepare(
-    "INSERT INTO Salts (walletId, patientId, bidId, saltVal, bidVal) VALUES (?, ?, ?, ?, ?)"
+    "INSERT INTO Salts (walletId, tenderId, bidId, saltVal, bidVal) VALUES (?, ?, ?, ?, ?)"
   );
   for (const entry of bids) {
     insertSalt.run(
       address(entry.role),
-      entry.tender.id + 1,
+      entry.tender.id,
       Number(entry.bidId),
       nonceToHex(entry.nonce),
       String(entry.bid)
@@ -376,7 +369,7 @@ async function main() {
   }
   data.close();
   console.log(
-    `  ✓ ${blank.length} patient record(s) completed, ${bids.length} bid nonce(s) stored in ${path.basename(dbFile)}`
+    `  ✓ ${bids.length} bid nonce(s) stored in ${path.basename(dbFile)}`
   );
 
   const statuses = ["Closed", "InProgress", "Open", "Retracted", "Reclaimed", "Unawarded"];

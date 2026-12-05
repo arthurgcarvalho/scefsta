@@ -36,16 +36,12 @@ export const licensePlate = "licensePlate";
 export const initiatorType = "initiatorType";
 export const accountType = "accountType";
 export const transportCompany = "transportCompany";
-export const severity = "severity";
 
-// patient table variables
-export const patientId = "patientId";
-export const name = "name";
-export const gender = "gender";
-export const age = "age";
-export const status = "status";
-export const injuries = "injuries";
-export const mech = "mechanismOfInjury";
+// trip record table variables
+export const tenderId = "tenderId";
+export const levelOfCare = "levelOfCare";
+export const tripNonce = "tripNonce";
+export const tripCommitment = "tripCommitment";
 
 // salt table variables
 export const saltId = "saltId";
@@ -57,7 +53,9 @@ export const bidVal = "bidVal";
 // NEXT_PUBLIC_API_URL to point at a hosted instance.
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5001";
 export const getAdmins = API_URL + "/api/admins";
-export const getPatients = API_URL + "/api/patients";
+// these two ask for a session (session.js): trip records and stored bids
+export const getTripRecords = API_URL + "/api/trip-records";
+export const session = API_URL + "/api/session";
 export const getPolice = API_URL + "/api/police";
 export const getAmbulances = API_URL + "/api/ambulances";
 export const getHospitals = API_URL + "/api/hospitals";

@@ -1,7 +1,8 @@
 // Made-up sample data for test tenders and test users: random street
 // addresses, towns, states, zip codes, organisation names and licence plates.
 // Nothing here refers to a real place or organisation on purpose; every call
-// gives different values.
+// gives different values. There are no clinical details: a tender carries a
+// level of care (see trip-record.js) and nothing about the patient's condition.
 const { randomInt } = require("crypto");
 
 const STREETS = [
@@ -28,8 +29,8 @@ const STATES = [
   "Washington", "West Virginia", "Wisconsin", "Wyoming",
 ];
 const TRANSPORT_NAMES = [
-  "Rapid Response EMS", "Northside Medical Transport", "BlueLine Ambulance",
-  "Summit Patient Transfer", "Crestview Ambulance Service", "Beacon EMS",
+  "Lakeside Medical Transport", "Northside Medical Transport", "BlueLine Ambulance",
+  "Summit Patient Transfer", "Crestview Ambulance Service", "Beacon Patient Transport",
   "Evergreen Medical Transport", "Keystone Ambulance",
 ];
 const FACILITY_NAMES = [
@@ -37,40 +38,6 @@ const FACILITY_NAMES = [
   "Cedar Valley", "Highland",
 ];
 const FACILITY_TYPES = ["General Hospital", "Medical Center", "Regional Hospital"];
-const SEVERITIES = ["Low", "Medium", "High", "Critical"];
-// [injuries, mechanism of injury] by severity, as entered in the tender form
-const CASES = {
-  Low: [
-    ["Fractured wrist", "Fall"],
-    ["Mild concussion", "Sports injury"],
-    ["Dislocated shoulder", "Bicycle crash"],
-    ["Lower back strain", "Workplace accident"],
-    ["Ankle fracture", "Sports injury"],
-    ["Scheduled dialysis transfer", "Non-emergency transport"],
-  ],
-  Medium: [
-    ["Head laceration", "Motor vehicle collision"],
-    ["Hip fracture", "Fall"],
-    ["Second-degree burns to forearm", "Kitchen accident"],
-    ["Deep leg laceration", "Workplace accident"],
-    ["Dehydration and dizziness", "Heat exposure"],
-    ["Fractured collarbone", "Bicycle crash"],
-  ],
-  High: [
-    ["Chest pain and shortness of breath", "Medical emergency"],
-    ["Severe allergic reaction", "Insect sting"],
-    ["Multiple rib fractures", "Motor vehicle collision"],
-    ["Diabetic emergency", "Medical emergency"],
-    ["Open tibia fracture", "Fall from ladder"],
-  ],
-  Critical: [
-    ["Suspected stroke", "Medical emergency"],
-    ["Cardiac arrest, resuscitated", "Medical emergency"],
-    ["Severe head trauma", "Motor vehicle collision"],
-    ["Internal bleeding", "Fall from height"],
-    ["Respiratory failure", "Smoke inhalation"],
-  ],
-};
 const LETTERS = "ABCDEFGHJKLMNPRSTUVWXYZ";
 
 const pick = (list) => list[randomInt(list.length)];
@@ -85,16 +52,6 @@ function randomAddress() {
     state: pick(STATES),
     zipcode: String(randomInt(10000, 99999)),
   };
-}
-
-const randomSeverity = () => pick(SEVERITIES);
-
-// { injuries, mechanism, severity }: a made-up case of the given severity
-// (any severity if none, or an unknown one, is given)
-function randomCase(severity) {
-  const level = CASES[severity] ? severity : randomSeverity();
-  const [injuries, mechanism] = pick(CASES[level]);
-  return { injuries, mechanism, severity: level };
 }
 
 // Users-table columns for a test account of the given kind
@@ -134,4 +91,4 @@ function randomProfile(kind, taken = []) {
   throw new Error(`No sample profile for "${kind}"`);
 }
 
-module.exports = { randomAddress, randomSeverity, randomCase, randomProfile };
+module.exports = { randomAddress, randomProfile };

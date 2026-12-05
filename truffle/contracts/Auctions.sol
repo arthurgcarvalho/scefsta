@@ -19,6 +19,13 @@ import "./Accounts.sol";
  * No deposit or penalty is taken from bidders or from the winner. Not opening
  * a commitment is recorded against the provider's address instead, and
  * repeated failures suspend the provider from bidding.
+ *
+ * Patient data stay off chain. A tender holds only what the contract needs to
+ * run the auction and the escrow: the payment, the deadlines, the delivery
+ * verifiers and a commitment to the trip record. The trip record itself (the
+ * pick-up address, the level of care the trip requires and anything else
+ * about the patient) is kept in the hirer's own database, under the tender's
+ * id, and is never sent to this contract.
  */
 contract Auctions {
     // initialize accounts contract
@@ -48,10 +55,14 @@ contract Auctions {
         // When the delivery was confirmed (zero until then). It is kept next
         // to the scheduled time: a delivery was late if it is after dueDate.
         uint256 deliveryDate;
-        string addr;
-        string city;
-        string state;
-        string zipcode;
+        // Commitment to the trip record, which is kept off chain:
+        // keccak256(abi.encode(street, city, state, zipCode, levelOfCare,
+        // nonce)), with the four parts of the pick-up address and the level
+        // of care as strings and a random 256-bit nonce. The nonce keeps the
+        // record from being guessed from the hash; whoever is given the
+        // record and the nonce can check them against it. It is the only
+        // trace of the trip record on chain.
+        bytes32 tripCommitment;
         address[] allowedHospitals;
         uint256 maxBid;
         // Every address that committed to a bid, in the order of commitment.
@@ -61,7 +72,6 @@ contract Auctions {
         // the reveal period.
         address[] bidders;
         uint256 finalBid;
-        string severity;
     }
 
     // struct to hold tender information
@@ -118,28 +128,27 @@ contract Auctions {
     * @param timeLimit - length of the bidding (commit) period, in seconds
     * @param revealTime - length of the reveal period that follows it, in seconds
     * @param deliveryTime - how long the ambulance has to transport the patient after auction and reveal
-    * @param addr - address of the tender location
-    * @param city - city of the tender location
-    * @param state - state of the tender location
-    * @param severity - severity of the tender patient
+    * @param tripCommitment - commitment to the trip record kept off chain (see TenderDetails)
     * @param allowedHospitals - list of valid hospitals to be transported to
     * @returns - returns the id of the new tender posted
     * Note: msg.value is the max bid
+    *
+    * No pick-up address, no level of care and nothing else about the patient
+    * is passed to this function. The hirer computes the commitment on its own
+    * machine and keeps the record and the nonce in its own database, under the
+    * tender's id, where the providers that can bid are shown them.
     */
     function postTender(
         uint256 timeLimit,
         uint256 revealTime,
         uint256 deliveryTime,
-        string memory addr,
-        string memory city,
-        string memory state,
-        string memory zipcode,
-        string memory severity,
+        bytes32 tripCommitment,
         address[] memory allowedHospitals
     ) public payable returns (uint256) {
         require(accountsContract.isInitiator(msg.sender), "Sender not initiator");
         require(msg.value > 0, "Max Value < 0");
         require(timeLimit > 0 && revealTime > 0, "Bidding and reveal periods must be positive");
+        require(tripCommitment != bytes32(0), "Empty trip commitment");
 
         // validate allowed hospitals given are valid hospitals
         for (uint256 i = 0; i < allowedHospitals.length; i++) {
@@ -163,12 +172,8 @@ contract Auctions {
         tender.details.maxBid = msg.value; // set maximum bid to msg.value
         tender.details.allowedHospitals = allowedHospitals;
 
-        // patient location and details
-        tender.details.addr = addr;
-        tender.details.city = city;
-        tender.details.state = state;
-        tender.details.zipcode = zipcode;
-        tender.details.severity = severity;
+        // the trip record itself stays off chain
+        tender.details.tripCommitment = tripCommitment;
 
         tenders.push(tender);
         return tender.tenderId;

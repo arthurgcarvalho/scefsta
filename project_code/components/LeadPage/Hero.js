@@ -9,7 +9,7 @@ export default function Hero() {
         <div>
           <h1 className={styles.headerTitle}>{Constants.PROJECT_NAME}</h1>
           <p className={styles.headerDesc}>
-            Blockchain in Emergency Response Systems
+            Blockchain for Scheduled Patient Transportation
           </p>
         </div>
         <img

@@ -13,6 +13,7 @@ import { providers, utils } from "ethers";
 import { AUCTION_INSTANCE } from "../../pages/_app";
 import { getSuspendedUntil, revertReason } from "../../solidityCalls";
 import * as Constants from "../../constants";
+import { apiFetch } from "../../session";
 const BigNumber = require("bignumber.js");
 
 /**
@@ -88,18 +89,20 @@ export default function BiddingForm({ tenderId, setTrigger, auctionEnd }) {
   const finalizeTransaction = async (bidId) => {
     // add the salt value to a table
     const newSalt = {
-      patientId: parseInt(tenderId) + 1,
+      tenderId: parseInt(tenderId),
       walletId: account,
       saltVal: salt,
       bidId: bidId,
       bidVal: desiredBid.trim(),
     };
 
-    let response = await fetch(Constants.getSalts, {
-      method: "POST",
-      body: JSON.stringify(newSalt),
-      headers: Constants.HEADERS,
-    });
+    // stored for this account only: the backend hands a bid's amount and
+    // nonce to nobody but the account that placed it
+    let response = await apiFetch(
+      Constants.getSalts,
+      { method: "POST", body: JSON.stringify(newSalt) },
+      account
+    );
 
     let status = await response.json();
     if (status.success) {

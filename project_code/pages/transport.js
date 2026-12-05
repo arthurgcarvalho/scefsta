@@ -13,6 +13,7 @@ import { getAllTenders, getPageRoute } from "../solidityCalls";
 import SaltsDataGrid from "../components/Salts/SaltsDataGrid";
 import withMetaMask from "../components/WithMetaMask";
 import { providers } from "ethers";
+import { withTripRecords } from "../tripRecord";
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -48,7 +49,7 @@ function a11yProps(index) {
 }
 
 /**
- * The main EMS page. Only viewable by this entity.
+ * The transportation providers' page. Only viewable by this entity.
  * @param {*} patients JSON containing list of patients.
  * @param {*} tenders JSON containing open tenders.
  * @returns
@@ -62,14 +63,6 @@ function Ambulance() {
   const [tenders, setTenders] = useState([]);
   const [openTenders, setOpenTenders] = useState();
   const [inProgressTenders, setInProgressTenders] = useState();
-  const [patients, setPatients] = useState();
-
-  const salts = {
-    walletId: "0xAd6cacC05493c496b53CCa73AB0ADf0003cB2D80",
-    patientId: 2,
-    bidId: 0,
-    saltValue: "78757623669420",
-  };
 
   const [value, setValue] = useState(0);
 
@@ -77,27 +70,20 @@ function Ambulance() {
     setValue(newValue);
   };
 
-  const fetchPatients = async () => {
-    try {
-      const res = await fetch(Constants.getPatients, {
-        headers: Constants.HEADERS,
-      });
-    const data = await res.json();
-    setPatients(data);
-    } catch(error) {
-      console.error("Error fetching patients", error);
-    }
-  }
-
   useEffect(async () => {
-    fetchPatients();
     setIsAdmin(JSON.parse(sessionStorage.getItem("isAdmin")));
     setIsHospital(JSON.parse(sessionStorage.getItem("isHospital")));
     setIsPolice(JSON.parse(sessionStorage.getItem("isPolice")));
     setIsAmbulance(JSON.parse(sessionStorage.getItem("isAmbulance")));
     setAccount(sessionStorage.getItem("accountId"));
     const provider = new providers.Web3Provider(window.ethereum);
-    let tempTenders = await getAllTenders(provider);
+    // A provider is shown the trip record (pick-up address, level of care)
+    // of the tenders it can bid on and of those it has bid on or won, each
+    // checked against the tender's commitment; of the other tenders, nothing.
+    let tempTenders = await withTripRecords(
+      await getAllTenders(provider),
+      sessionStorage.getItem("accountId")
+    );
     setTenders(tempTenders);
 
     // Filtering so as to only have Open tenders
@@ -121,7 +107,7 @@ function Ambulance() {
           <Sidebar />
           <div className={styles.tablesTotalContainer}>
             <div className={styles.pageTitle}>
-              <h2>{Constants.AMBULANCE_PLURAL} / EMS</h2>
+              <h2>{Constants.AMBULANCE_PLURAL} / Transportation Providers</h2>
             </div>
             <Box sx={{ width: "100%" }}>
               <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
@@ -153,12 +139,11 @@ function Ambulance() {
                   biddingForm={true}
                   openTenders={true}
                   popUpChecked={true}
-                  patients={patients}
                   getWinner={false}
                 />
               </TabPanel>
               <TabPanel value={value} index={1}>
-                <SaltsDataGrid data={salts} accountId={account} />
+                <SaltsDataGrid accountId={account} />
               </TabPanel>
               <TabPanel value={value} index={2}>
                 <Tenders
@@ -166,7 +151,6 @@ function Ambulance() {
                   biddingForm={true}
                   openTenders={true}
                   popUpChecked={true}
-                  patients={patients}
                   getWinner={true}
                 />
               </TabPanel>

@@ -1,17 +1,14 @@
 import React from 'react';
 import { DataGrid, GridToolbar } from '@mui/x-data-grid';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Popup from '../Popup/Popup';
 import VerifyDelivery from "../Popup/VerifyDelivery";
-import { getAllTenders } from "../../solidityCalls";
-import { providers } from "ethers";
-const BigNumber = require("bignumber.js");
 
+// A delivery verifier is shown no trip record (no pick-up address and no
+// level of care): it confirms an arrival by the tender's id.
 const columns = [
-    { field: 'patientId', headerName: 'Patient ID #', width: 175, sortable: true},
-    { field: 'injuries', headerName: 'Injuries', width: 200, sortable: true},
-    { field: 'mechanismOfInjury', headerName: 'Mechanism', width: 200, sortable: true},
-    { field: 'severity', headerName: 'Severity', width: 100, sortable: true},
+    { field: 'tenderId', headerName: 'Tender ID', width: 100, sortable: true},
+    { field: 'provider', headerName: 'Transportation Provider', width: 400, sortable: true},
     { field: "dueDate", headerName: 'Delivery Due', width: 175, sortable: true}
   ];
 
@@ -22,72 +19,20 @@ const deliveredColumns = [
   ];
 
 /**
- * Creates the table containing the patients information and populates it with the data.
- * @param {*} data JSON containing the data.
- * @param {*} arrival Boolean -if false, a patient has not arrived and the option to confirm their arrival is given
+ * Creates the table of the trips a facility is the delivery verifier of.
+ * @param {*} data the trips, taken from the tenders on chain (pages/facility.js)
+ * @param {*} arrival Boolean -if true, the patient is on the way and the option to confirm the arrival is given
  * @param {*} delivered Boolean -if true, the patients have arrived and the table shows when that was confirmed
  */
 export default function PatientsDataGrid({data, arrival, delivered}) {
-    // allows for the data in the table to be updated (Add/Remove)
-    const [dataContacts, setDataContacts] = useState(data);
     const [rowPopup, setRowPopup] = useState(false);
     const [row, setRow] = useState(0);
-   
-    // Renames the 'patientId' field to 'id'. DataGrid requires an id field
-    dataContacts.map(x => x['id'] = x['patientId'])
- 
+
     // change the popup status
     function performPopup(row) {
         setRowPopup(true);
         setRow(row);
     }
-
-    useEffect(async () => {
-        let account = sessionStorage.getItem("accountId");
-
-        let tempData = dataContacts;
-        const provider = new providers.Web3Provider(window.ethereum);
-        let tempTenders = await getAllTenders(provider);
-        console.log("data", tempData);
-        console.log("tenders", tempTenders);
-        // get data from tenders and map new data
-        const mergedPatients = tempData.map((patient) => {
-            // if there is no injuries listed set mechanism and injury to N/A
-            if (!patient.injuries || patient.injuries === "N/A") {
-                patient.injuries = "N/A";
-                patient.mechanismOfInjury = "N/A";
-            }
-
-            // loop through tenders array
-            for (let tender in tempTenders) {
-                let tendId = new BigNumber(
-                    tempTenders[tender]["tenderId"]["_hex"]);
-                
-                let allowedHospitals = tempTenders[tender].details.allowedHospitals;
-                patient.allowedHospitals = allowedHospitals;
-
-                // if tender ID matches the patient ID
-                if (tendId.c[0] + 1 === patient.patientId) {
-                    // get the due date
-                    patient.dueDate = tempTenders[tender].dueDate;
-                    patient.deliveryDate = tempTenders[tender].deliveryDate;
-                }
-            }
-            console.log("merged", patient);
-            return patient;
-        });
-
-        const filterPatients = mergedPatients.filter((patient) => {
-            for (let i = 0; i < patient.allowedHospitals.length; i++) {
-                if (patient.allowedHospitals[i] === account) {
-                    return true;
-                }
-            }
-            return false;
-        })
-        
-        setDataContacts(filterPatients);
-    }, [])
 
     return (
         <div style={{ height: 400, width: '100%' }}>
@@ -101,7 +46,7 @@ export default function PatientsDataGrid({data, arrival, delivered}) {
                     'margin-top': '1em',
                     'margin-bottom': '1em'
                 },
-                
+
                 boxShadow: 2,
                 border: 2,
                 borderColor: '#ffc400',
@@ -109,11 +54,11 @@ export default function PatientsDataGrid({data, arrival, delivered}) {
                 onRowClick={(row) =>{
                     performPopup(row);
                 }}
-                rows={dataContacts}
+                rows={data}
                 columns={delivered ? deliveredColumns : columns}
                 initialState={{
                     sorting: {
-                      sortModel: [{ field: 'username', sort: 'asc' }],
+                      sortModel: [{ field: 'tenderId', sort: 'asc' }],
                     },
                     pagination: { paginationModel: { pageSize: 10 } },
                 }}
@@ -146,6 +91,6 @@ export default function PatientsDataGrid({data, arrival, delivered}) {
                 }
             })()}
         </div>
-        
+
   );
 }

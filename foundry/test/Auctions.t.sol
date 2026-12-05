@@ -21,6 +21,10 @@ contract AuctionsTest is Test {
     address hospital;
     address[] allowedHospitals;
 
+    // A tender carries a commitment to its trip record, never the record. The
+    // contract only stores it, so any non-zero value serves these tests.
+    bytes32 constant TRIP_COMMITMENT = keccak256("a trip record, kept off chain");
+
     // tender post variables
     uint256 tender;
     uint256 timeLimit;
@@ -91,7 +95,7 @@ contract AuctionsTest is Test {
         assertEq(true, init);
 
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 100}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 100}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         assertEq(tender, 0);
 
         Auctions.Tender[] memory tenders = auc.getAllTenders();
@@ -105,13 +109,13 @@ contract AuctionsTest is Test {
         assertEq(tenders[tender].details.dueDate, block.timestamp + timeLimit + revealTime + deliveryTime);
 
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 100}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 100}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         assertEq(tender, 1);
     }
 
     function testSecretBid() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         assertEq(tender, 0);
 
         // the contract computes the same commitment as the bidder does off-chain
@@ -136,7 +140,7 @@ contract AuctionsTest is Test {
    function testRevealBid() public {
         hoax(initiator, 10000 ether);
         uint256 tenderId = auc.postTender{value: 10000}(
-            timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals
+            timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals
         );
         assertEq(tenderId, 0);
 
@@ -168,7 +172,7 @@ contract AuctionsTest is Test {
 
     function testVerifyDelivery() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         assertEq(tender, 0);
 
         hoax(ambulance, 10000 ether);
@@ -199,7 +203,7 @@ contract AuctionsTest is Test {
     // recorded confirmation time shows that it was late
     function testLateDeliveryIsPaidAndRecorded() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         hoax(ambulance, 10000 ether);
         auc.secretBid(tender, hashVal);
@@ -225,7 +229,7 @@ contract AuctionsTest is Test {
 
     function testReclaimTender() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         assertEq(tender, 0);
 
         hoax(ambulance, 10000 ether);
@@ -257,7 +261,7 @@ contract AuctionsTest is Test {
 
     function testRetractTender() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         assertEq(tender, 0);
 
         hoax(initiator, 1000 ether);
@@ -269,19 +273,19 @@ contract AuctionsTest is Test {
         assertEq(tenders.length, 0);
 
         hoax(initiator, 10000 ether);
-        auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         tenders = auc.getAllTenders();
         assertEq(tenders.length, 1);
 
         hoax(initiator, 10000 ether);
-        auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         tenders = auc.getAllTenders();
         assertEq(tenders.length, 2);
     }
 
     function testGetAuctionWinner() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
         assertEq(tender, 0);
 
         hoax(ambulance, 10000 ether);
@@ -311,7 +315,7 @@ contract AuctionsTest is Test {
     // the lowest revealed bid wins
     function testLowestBidWins() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         hoax(ambulance, 10000 ether);
         auc.secretBid(tender, hashVal);
@@ -343,7 +347,7 @@ contract AuctionsTest is Test {
     // the poster; bidding takes no deposit, so nothing is owed to the loser
     function testPayoutWithoutDeposit() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         hoax(ambulance, 10000 ether);
         auc.secretBid(tender, hashVal);
@@ -384,7 +388,7 @@ contract AuctionsTest is Test {
         // two identical auctions, revealed in opposite orders
         for (uint256 i = 0; i < 2; i++) {
             hoax(initiator, 10000 ether);
-            tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+            tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
             bytes32 hashVal1 = commitmentOf(tender, ambulance, bidVal, saltVal);
             hoax(ambulance, 10000 ether);
@@ -419,7 +423,7 @@ contract AuctionsTest is Test {
     // equal bids go to the earlier commitment, even if it is revealed last
     function testEqualBidsEarlierCommitmentWins() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         hoax(ambulance, 10000 ether);
         auc.secretBid(tender, hashVal);
@@ -442,7 +446,7 @@ contract AuctionsTest is Test {
     // a commitment is bound to its bidder: a copy of it cannot be opened by another address
     function testCopiedCommitmentCannotBeOpened() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         hoax(ambulance, 10000 ether);
         auc.secretBid(tender, hashVal);
@@ -474,7 +478,7 @@ contract AuctionsTest is Test {
     // the poster can no longer back out once the bidding period is over
     function testRetractAfterCommitDeadlineReverts() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         hoax(ambulance, 10000 ether);
         auc.secretBid(tender, hashVal);
@@ -494,7 +498,7 @@ contract AuctionsTest is Test {
     // failed reveal is recorded against the bidder
     function testNoRevealLeavesTenderUnawarded() public {
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         hoax(ambulance, 10000 ether);
         auc.secretBid(tender, hashVal);
@@ -523,7 +527,7 @@ contract AuctionsTest is Test {
         // ambulance bids on three tenders and never reveals
         for (uint256 i = 0; i < 3; i++) {
             hoax(initiator, 10000 ether);
-            tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+            tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
             bytes32 unrevealed = commitmentOf(tender, ambulance, bidVal, saltVal);
             hoax(ambulance, 10000 ether);
@@ -542,7 +546,7 @@ contract AuctionsTest is Test {
 
         // a suspended bidder cannot bid; other bidders still can
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         bytes32 hashVal1 = commitmentOf(tender, ambulance, bidVal, saltVal);
         vm.expectRevert("Bidder is suspended");
@@ -557,7 +561,7 @@ contract AuctionsTest is Test {
         skip(30 days);
         assertTrue(!auc.isSuspended(ambulance));
         hoax(initiator, 10000 ether);
-        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+        tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
         hashVal1 = commitmentOf(tender, ambulance, bidVal, saltVal);
         hoax(ambulance, 10000 ether);

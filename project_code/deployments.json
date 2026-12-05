@@ -6,23 +6,23 @@
     "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
     "explorer": "https://sepolia.etherscan.io",
     "deployer": "0xbdB61Ada027eF27ef0709D3848Db1Dd13c96F970",
-    "deployedAt": "2026-11-12T18:46:50.272Z",
-    "accountsAddress": "0xEF2486576172193Ae9a407ee2A7d8424E8c1B615",
-    "auctionsAddress": "0x617435AB5aDb401E2BCb90F7Ff06e8785Ed67f92",
+    "deployedAt": "2026-12-03T20:19:28.419Z",
+    "accountsAddress": "0x67471860d9F136e359BCCE740e445F68eB5a924F",
+    "auctionsAddress": "0xAdc6EEA6a72566d396049f33Fd450DEb17291289",
     "transactions": {
       "accounts": {
-        "address": "0xEF2486576172193Ae9a407ee2A7d8424E8c1B615",
-        "txHash": "0x79c5f8e7a2f3be73a04480b1d55a8084c14b5c7080636edbe8176c5aeb484877",
-        "blockNumber": 12120712,
+        "address": "0x67471860d9F136e359BCCE740e445F68eB5a924F",
+        "txHash": "0xc9e1b9304eaeb29817555ffd010a872a8dddd7c2809430f622feb01a88ea7243",
+        "blockNumber": 12264219,
         "gasUsed": "13232067",
-        "feePaid": "0.000000000251409273"
+        "feePaid": "0.000000000291105474"
       },
       "auctions": {
-        "address": "0x617435AB5aDb401E2BCb90F7Ff06e8785Ed67f92",
-        "txHash": "0x6ba5fb0ff97437dc00ccc3993dc47ec485cf05437df5ad9ce90d368d854ed670",
-        "blockNumber": 12120714,
-        "gasUsed": "33329435",
-        "feePaid": "0.000000000633259265"
+        "address": "0xAdc6EEA6a72566d396049f33Fd450DEb17291289",
+        "txHash": "0xdfc4869a80e5520ec227f5cedff2829df317effbfe79bfe5cfc726091a431fea",
+        "blockNumber": 12265117,
+        "gasUsed": "28883292",
+        "feePaid": "0.000000009329303316"
       }
     },
     "previous": [
@@ -45,6 +45,16 @@
         "deployedAt": "2026-11-12T16:27:52.636Z",
         "accountsAddress": "0xd990DDA4Ea14e629A8A7CF1592677F24b8e1Fa67",
         "auctionsAddress": "0x255b9c373b407245293788A6AAf86d891c71D15e"
+      },
+      {
+        "deployedAt": "2026-11-12T18:46:50.272Z",
+        "accountsAddress": "0xEF2486576172193Ae9a407ee2A7d8424E8c1B615",
+        "auctionsAddress": "0x617435AB5aDb401E2BCb90F7Ff06e8785Ed67f92"
+      },
+      {
+        "deployedAt": "2026-12-03T16:54:50.871Z",
+        "accountsAddress": "0x67471860d9F136e359BCCE740e445F68eB5a924F",
+        "auctionsAddress": "0xb8c84C3D31566a79D2ae4Ff766393547587c0E97"
       }
     ]
   },
@@ -55,23 +65,23 @@
     "rpcUrl": "https://api.avax-test.network/ext/bc/C/rpc",
     "explorer": "https://testnet.snowtrace.io",
     "deployer": "0x8ce4a9D2cc66003a89047fF14BA8F231528fDB16",
-    "deployedAt": "2026-11-12T18:45:58.878Z",
-    "accountsAddress": "0x761A33762092E51f2CdaaF9A34543dD24EFD11D3",
-    "auctionsAddress": "0xA8e64e2568F0088d73209148a4D6462f0b6ED094",
+    "deployedAt": "2026-12-03T20:11:14.774Z",
+    "accountsAddress": "0x86539f2da69908F29b4Cf8075d87e418420446de",
+    "auctionsAddress": "0x1ee8AA89081502015b4Fc30D2Af70A92e2F69081",
     "transactions": {
       "accounts": {
-        "address": "0x761A33762092E51f2CdaaF9A34543dD24EFD11D3",
-        "txHash": "0x08fc31ca527cf8e6346e3f30ca1a34a7741f89c8ff1a52e43725084d9e88a168",
-        "blockNumber": 60960933,
+        "address": "0x86539f2da69908F29b4Cf8075d87e418420446de",
+        "txHash": "0x9d2c7ffd38ff794fcb8aad4abe67b90697514f65e19ca55550277b6b41640a91",
+        "blockNumber": 62034015,
         "gasUsed": "1905409",
         "feePaid": "0.00000000030486544"
       },
       "auctions": {
-        "address": "0xA8e64e2568F0088d73209148a4D6462f0b6ED094",
-        "txHash": "0x0add5de8d0a3fc8a82a75f867fb640a1ef61fd71d8663922720de8dd22715589",
-        "blockNumber": 60960937,
-        "gasUsed": "4701559",
-        "feePaid": "0.00000000075224944"
+        "address": "0x1ee8AA89081502015b4Fc30D2Af70A92e2F69081",
+        "txHash": "0x47e10808be9d1fc11a545be2f7be4ecb0f87535869cbc3c5a2042b9ebd3cc147",
+        "blockNumber": 62042427,
+        "gasUsed": "4079706",
+        "feePaid": "0.00000000065275296"
       }
     },
     "previous": [
@@ -89,6 +99,16 @@
         "deployedAt": "2026-11-12T16:29:29.452Z",
         "accountsAddress": "0x99c356cFf426D257F09aA4819211E474e488c0fC",
         "auctionsAddress": "0xB1E17855eEC6D6f83f9548112A694414CF8760f3"
+      },
+      {
+        "deployedAt": "2026-11-12T18:45:58.878Z",
+        "accountsAddress": "0x761A33762092E51f2CdaaF9A34543dD24EFD11D3",
+        "auctionsAddress": "0xA8e64e2568F0088d73209148a4D6462f0b6ED094"
+      },
+      {
+        "deployedAt": "2026-12-03T16:46:04.115Z",
+        "accountsAddress": "0x86539f2da69908F29b4Cf8075d87e418420446de",
+        "auctionsAddress": "0xfb79c4b665b78C608Fc3ae1D71De2abf870A220A"
       }
     ]
   },
@@ -99,23 +119,23 @@
     "rpcUrl": "https://polygon-amoy-bor-rpc.publicnode.com",
     "explorer": "https://amoy.polygonscan.com",
     "deployer": "0x5cb5775931f5820e63D28B6d3f403a2120421969",
-    "deployedAt": "2026-11-12T19:09:00.086Z",
-    "accountsAddress": "0x6826734bCB9eA591Eb7018f30B8ce2f5a470a1F4",
-    "auctionsAddress": "0xa67993678d19753F8fDa84159887D492e8041BCB",
+    "deployedAt": "2026-12-03T20:31:03.941Z",
+    "accountsAddress": "0x1c4511B46D0C7B953476fA06A29f8570343bBF6d",
+    "auctionsAddress": "0x7476F652230dd593f30B614b87e7d5637b9Bb626",
     "transactions": {
       "accounts": {
-        "address": "0x6826734bCB9eA591Eb7018f30B8ce2f5a470a1F4",
-        "txHash": "0xc999ab501a7402671ba3d0c45b26851a43d07b5c55372547f30e960e74f19299",
-        "blockNumber": 52687914,
+        "address": "0x1c4511B46D0C7B953476fA06A29f8570343bBF6d",
+        "txHash": "0xce016d9bad63f2b5101e17346ffc7eba192bb44684098e4487699071678d69a3",
+        "blockNumber": 54494438,
         "gasUsed": "1922209",
-        "feePaid": "0.063432897059588479"
+        "feePaid": "0.34288683228694"
       },
       "auctions": {
-        "address": "0xa67993678d19753F8fDa84159887D492e8041BCB",
-        "txHash": "0xdddcbfdd3ef36fb73a9588ddc02656755f8ba461ff6b87e74771774ad7fc0e54",
-        "blockNumber": 52687918,
-        "gasUsed": "4707439",
-        "feePaid": "0.155345487145930609"
+        "address": "0x7476F652230dd593f30B614b87e7d5637b9Bb626",
+        "txHash": "0xa8f6a1ed477154b2f41b178dc014413ea223cd74dcf012b0af872c3844b62966",
+        "blockNumber": 54507048,
+        "gasUsed": "4085586",
+        "feePaid": "0.228792816"
       }
     },
     "previous": [
@@ -128,6 +148,16 @@
         "deployedAt": "2026-11-10T04:40:51.747Z",
         "accountsAddress": "0x000e505402B9EB8a041746bDd8fFFe9E72cA466e",
         "auctionsAddress": "0xa7b7d18Aa90e5135a21eF12E0e5389106490b202"
+      },
+      {
+        "deployedAt": "2026-11-12T19:09:00.086Z",
+        "accountsAddress": "0x6826734bCB9eA591Eb7018f30B8ce2f5a470a1F4",
+        "auctionsAddress": "0xa67993678d19753F8fDa84159887D492e8041BCB"
+      },
+      {
+        "deployedAt": "2026-12-03T18:15:39.812Z",
+        "accountsAddress": "0x1c4511B46D0C7B953476fA06A29f8570343bBF6d",
+        "auctionsAddress": "0x1f5326913Ff8C9E296B7b7896416B466eBd6b4E0"
       }
     ]
   }

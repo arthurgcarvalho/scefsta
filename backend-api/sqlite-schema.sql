@@ -21,30 +21,32 @@ CREATE TABLE Users (
     PRIMARY KEY (walletId)
 );
 
-CREATE TABLE Patients (
-    patientId           INTEGER         PRIMARY KEY AUTOINCREMENT,
-    name                VARCHAR(50),
-    gender              VARCHAR(20),
-    age                 INT,
-    address             VARCHAR(50)     NOT NULL,
+-- The trip record of each tender, keyed by the tender's id in the Auctions
+-- contract: the private side of a tender. None of this is written to the
+-- blockchain. The tender on chain carries only tripCommitment, a hash of the
+-- five fields of the record and tripNonce (see api/tripRecords.js); the
+-- record itself exists only in this table. It holds nothing that names the
+-- patient.
+CREATE TABLE TripRecords (
+    tenderId            INTEGER         PRIMARY KEY,    -- the tender's id
+    address             VARCHAR(50)     NOT NULL,   -- pick-up address
     city                VARCHAR(50)     NOT NULL,
     state               VARCHAR(50)     NOT NULL,
-    zipcode             INT             NOT NULL,
-    injuries            VARCHAR(200),
-    mechanismOfInjury   VARCHAR(50),
-    severity            VARCHAR(50),
-    status              TEXT NOT NULL CHECK (status IN ('pending', 'incoming', 'accepted', 'reclaimed', 'retracted'))
+    zipcode             VARCHAR(10)     NOT NULL,   -- text, exactly as committed to
+    levelOfCare         VARCHAR(30)     NOT NULL,   -- text, exactly as committed to
+    tripNonce           VARCHAR(66)     NOT NULL,   -- 256-bit nonce, hexadecimal
+    tripCommitment      VARCHAR(66)     NOT NULL    -- as stored in the tender
 );
 
+-- What a provider needs to open its sealed bids, under the tender's id.
 CREATE TABLE Salts (
     saltId      INTEGER         PRIMARY KEY AUTOINCREMENT,
     walletId    VARCHAR(100)    NOT NULL COLLATE NOCASE,
-    patientId   INT             NOT NULL,
+    tenderId    INT             NOT NULL,
     bidId       INT             NOT NULL,
     saltVal     VARCHAR(66)     NOT NULL,   -- 256-bit nonce, hexadecimal
     bidVal      VARCHAR(78)     NOT NULL,   -- bid in wei, decimal
-    FOREIGN KEY (walletId) REFERENCES Users(walletId),
-    FOREIGN KEY (patientId) REFERENCES Patients(patientId)
+    FOREIGN KEY (walletId) REFERENCES Users(walletId)
 );
 
 -- No default users: the Accounts contract registers only its deployer (the

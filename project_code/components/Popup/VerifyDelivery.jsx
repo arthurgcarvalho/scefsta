@@ -7,7 +7,6 @@ import Box from "@mui/material/Box";
 import stylesP from "../../styles/Popup.module.css";
 import { Typography, Button } from "@mui/material";
 import { AUCTION_INSTANCE } from "../../pages/_app";
-import * as Constants from "../../constants";
 
 /**
  *
@@ -23,30 +22,12 @@ export default function VerifyDelivery({ tenderID, row, setTrigger }) {
   );
 
   const handleVerifyDelivery = () => {
-    send(row["row"]["id"] - 1);
+    send(row["row"]["id"]);
   };
 
-  const finalizeTransaction = async () => {
-    const updatePatient = {
-      patientId: row["row"]["id"],
-      status: "accepted",
-    };
-
-    let response = await fetch(Constants.getPatients, {
-      headers: {
-        "x-method": "update",
-        "Content-Type": "application/json",
-        Origin: Constants.APP_DOMAIN,
-      },
-      method: "POST",
-      body: JSON.stringify(updatePatient),
-    });
-    let status = await response.json();
-    if (status.success) {
-      setTrigger(false);
-    } else {
-      alert(`Error updating patient in DB, contact the SuperAdmin`);
-    }
+  // the tender's new state is on chain, and nowhere else
+  const finalizeTransaction = () => {
+    setTrigger(false);
   };
 
   return (
@@ -64,7 +45,7 @@ export default function VerifyDelivery({ tenderID, row, setTrigger }) {
       <div className={stylesP.center}>
         <p>
           {" "}
-          <strong>Patient ID: </strong> {row["row"]["id"]}
+          <strong>Tender ID: </strong> {row["row"]["id"]}
         </p>
       </div>
       <div className={stylesP.submitButtonDiv}>

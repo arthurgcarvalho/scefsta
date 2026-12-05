@@ -32,7 +32,7 @@ The script:
 3. stores the test accounts' private keys in Secret Manager;
 4. on the first deployment for a contract, uploads the local database
    (`backend-api/data/ais-sepolia-<contract>.sqlite`) so the hosted app starts
-   with the same users and patients;
+   with the same users, trip records and stored bids;
 5. builds the container in Cloud Build and deploys the service `scefsta`
    (1 GiB memory, at most one instance, scales to zero when idle).
 
@@ -65,7 +65,8 @@ Deploying again without `--public` never changes who can open the service.
 > **Before making it public:** the private keys are not in the page (see
 > "The test accounts' keys" below), but with the dev wallet anyone who opens
 > the public address can still *use* the five test accounts through the app:
-> post, bid on and settle tenders, and, as superAdmin, add or remove role
+> post, bid on and settle tenders, read the trip records that each of these
+> accounts is shown, and, as superAdmin, add or remove role
 > accounts on the Sepolia contracts. Each transaction can carry at most 0.01
 > ETH and can only go to the two contracts, but a determined visitor could
 > still move the accounts' test ETH out through tenders. Do this only with
@@ -83,7 +84,22 @@ does something that needs a transaction, the page's dev wallet sends it to the
 backend (`/backend/api/dev-wallet/send`), which signs and broadcasts it
 (`backend-api/devWallet.js`). The backend refuses anything that is not a call
 to this deployment's Accounts or Auctions contract, anything carrying more than
-`DEV_WALLET_MAX_VALUE_WEI` (default 0.01 ETH), and message signing.
+`DEV_WALLET_MAX_VALUE_WEI` (default 0.01 ETH), and message signing, with one
+exception: the sign-in message that the backend itself has just issued for
+that account (`/backend/api/dev-wallet/sign-in`).
+
+## Sign-in for trip records
+
+Trip records (pick-up address, level of care) and stored bids are served only
+to a signed-in account: the page's wallet signs a message from the backend,
+and the backend answers with a token that is valid for twelve hours
+(`backend-api/session.js`). Tokens are signed with `SESSION_SECRET` or, when
+that is not set, as here, with a random key made when the container starts; a
+container restart therefore ends the open sessions, and the pages sign in
+again without the user noticing (with MetaMask, the user would see one more
+signature request). For every request the backend reads the Sepolia contracts
+through the public endpoint in `testnet/deployments.json` (or `RPC_URL`) to
+decide which records the account is shown.
 
 To replace the keys, change `testnet/accounts.json` and deploy again; the
 script adds a new secret version when the keys differ.

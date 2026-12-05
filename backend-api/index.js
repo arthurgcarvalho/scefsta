@@ -29,7 +29,7 @@ const {
   deleteHospital,
 } = require("./api/hospitals");
 
-const { getPatients, addPatient, updatePatient } = require("./api/patients");
+const { getTripRecords, addTripRecord } = require("./api/tripRecords");
 
 const {
   addPolice,
@@ -43,6 +43,13 @@ const {
 const { addSalt, getSalts, deleteSalt } = require("./api/salts");
 
 const { getUser } = require("./api/users");
+
+// Sign-in with the wallet (see session.js). The trip records and the stored
+// bids are served only to a signed-in account, and only as far as the
+// contracts say that account may see them. The user directory routes above
+// them in this file are as open as they were.
+const { registerSession, signedIn } = require("./session");
+registerSession(app);
 
 // Signs for the test accounts when DEV_WALLET_KEYS is set (see devWallet.js)
 require("./devWallet").registerDevWallet(app);
@@ -119,29 +126,15 @@ connection.connect((err) => {
     return await deletePolice(req, res, connection);
   });
 
-  app.get("/api/patients", async (req, res, next) => {
-    return await getPatients(req, res, connection);
-  });
+  app.get("/api/trip-records", signedIn((req, res) => getTripRecords(req, res, connection)));
 
-  app.post("/api/patients", async (req, res, next) => {
-    if (req.headers["x-method"] === "insert") {
-      return await addPatient(req, res, connection);
-    } else {
-      return await updatePatient(req, res, connection);
-    }
-  });
+  app.post("/api/trip-records", signedIn((req, res) => addTripRecord(req, res, connection)));
 
-  app.get("/api/salts", async (req, res, next) => {
-    return await getSalts(req, res, connection);
-  });
+  app.get("/api/salts", signedIn((req, res) => getSalts(req, res, connection)));
 
-  app.post("/api/salts", async (req, res, next) => {
-    return await addSalt(req, res, connection);
-  });
+  app.post("/api/salts", signedIn((req, res) => addSalt(req, res, connection)));
 
-  app.delete("/api/salts", async (req, res, next) => {
-    return await deleteSalt(req, res, connection);
-  });
+  app.delete("/api/salts", signedIn((req, res) => deleteSalt(req, res, connection)));
 
   app.get("/api/users", async (req, res, next) => {
     return await getUser(req, res, connection);

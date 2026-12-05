@@ -2,7 +2,7 @@ import React from "react";
 import styles from "../../styles/TenderForm.module.css";
 import PropTypes from "prop-types";
 import { Typography, Tab, Tabs, Box } from "@mui/material";
-import { FormInjury } from "./FormInjury";
+import { FormLevelOfCare } from "./FormLevelOfCare";
 import { FormFacility } from "./FormFacility";
 
 function TabPanel(props) {
@@ -38,17 +38,28 @@ function a11yProps(index) {
   };
 }
 
+/**
+ * The trip details of a tender: the level of care it requires and how the
+ * delivery is scheduled, either within a number of minutes after the auction
+ * or by an appointment time at one facility. Nothing about the patient's
+ * condition is asked for.
+ */
 export const FormPrivate = (props) => {
   return (
     <div>
+      <h2 className={styles.headingText}>Trip Details</h2>
+      <FormLevelOfCare
+        levelOfCare={props.levelOfCare}
+        handleChangeLevelOfCare={props.handleChangeLevelOfCare}
+      />
       <Box>
         <Tabs
           value={props.value}
           onChange={props.handleChange}
-          aria-label="basic tabs example"
+          aria-label="how the delivery is scheduled"
         >
           <Tab
-            label="Emergency Info"
+            label="Delivery Window"
             className={styles.tabText}
             {...a11yProps(0)}
           />
@@ -59,15 +70,9 @@ export const FormPrivate = (props) => {
           />
         </Tabs>
         <TabPanel value={props.value} index={0}>
-          <FormInjury
-            injuryType={props.injuryType}
-            handleChangeInjury={props.handleChangeInjury}
-            severity={props.severity}
-            handleChangeSeverity={props.handleChangeSeverity}
-            mechanismofInjury={props.mechanismofInjury}
-            handleSetMechOfInjury={props.handleSetMechOfInjury}
-            hideMsg={true}
-          />
+          The provider has the delivery time entered below, counted from the
+          end of the reveal period, to bring the patient to one of the allowed
+          facilities.
         </TabPanel>
         <TabPanel value={props.value} index={1}>
           <FormFacility

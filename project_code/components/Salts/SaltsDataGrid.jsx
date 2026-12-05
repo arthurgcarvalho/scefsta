@@ -6,10 +6,12 @@ import RevealBid from "../Popup/RevealBid";
 import * as Constants from "../../constants";
 import { getAllTenders } from "../../solidityCalls";
 import { providers } from "ethers";
+import { withTripRecords } from "../../tripRecord";
+import { apiFetch } from "../../session";
 const BigNumber = require("bignumber.js");
 
 const columns = [
-  { field: "patientId", headerName: "Tender ID", width: 100, sortable: true },
+  { field: "tenderId", headerName: "Tender ID", width: 100, sortable: true },
   { field: "bidId", headerName: "Bid ID", width: 75, sortable: true },
   {
     field: "bidVal",
@@ -19,10 +21,16 @@ const columns = [
   },
   {
     field: "fullAddress",
-    headerName: "Address of Incident",
-    width: 375,
+    headerName: "Pick-up Location",
+    width: 250,
     sortable: false,
     resizable: true,
+  },
+  {
+    field: "levelOfCare",
+    headerName: "Level of Care",
+    width: 175,
+    sortable: false,
   },
   {
     field: "revealDate",
@@ -50,14 +58,23 @@ export default function SaltsDataGrid({ accountId }) {
 
   useEffect(() => {
     const getSalts = async () => {
-      const res = await fetch(Constants.getSalts + "?walletId=" + accountId, {
-        headers: Constants.HEADERS,
-      });
-      const data = await res.json();
+      // this account's own stored bids; the backend serves them to nobody else
+      const res = await apiFetch(
+        Constants.getSalts + "?walletId=" + accountId,
+        {},
+        accountId
+      );
+      const rows = await res.json();
+      const data = Array.isArray(rows) ? rows : [];
 
       // get all the tenders
       const provider = new providers.Web3Provider(window.ethereum);
-      const tenderData = await getAllTenders(provider);
+      // with the trip record (pick-up address, level of care) of the tenders
+      // this provider has bid on, checked against each tender's commitment
+      const tenderData = await withTripRecords(
+        await getAllTenders(provider),
+        accountId
+      );
 
       // loop through table data
       for (var i = 0; i < data.length; i++) {
@@ -65,17 +82,14 @@ export default function SaltsDataGrid({ accountId }) {
         for (let tender in tenderData) {
           let tendId = new BigNumber(tenderData[tender]["tenderId"]["_hex"]);
 
-          // if the tenderID matches corresponding patientID get the due date
-          if (tendId.c[0] + 1 === data[i].patientId) {
+          // the bid's tender: take its dates and its pick-up location
+          if (tendId.c[0] === data[i].tenderId) {
             data[i]["revealDate"] = tenderData[tender]["revealDate"];
             data[i]["dueDate"] = tenderData[tender]["dueDate"];
+            data[i]["fullAddress"] = tenderData[tender]["patientLocation"];
+            data[i]["levelOfCare"] = tenderData[tender]["levelOfCare"];
           }
         }
-
-        // change patientId to match tenderId
-        data[i]["patientId"]--;
-        data[i]["fullAddress"] =
-          data[i]["address"] + ", " + data[i]["city"] + ", " + data[i]["state"];
       }
 
       setSalts(data);
@@ -110,9 +124,8 @@ export default function SaltsDataGrid({ accountId }) {
           borderColor: "#ff8a80",
         }}
         onRowClick={(row) => {
-          console.log(row["row"].fullAddress);
           setFullAddress(row["row"].fullAddress);
-          setTenderID(row["row"].patientId);
+          setTenderID(row["row"].tenderId);
           setProposedBidVal(row["row"].bidVal);
           setBidId(row["row"].bidId);
           setSaltVal(row["row"].saltVal);

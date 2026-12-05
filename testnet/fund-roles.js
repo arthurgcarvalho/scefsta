@@ -5,7 +5,7 @@
 // Without an amount, the per-network defaults in networks.js are used.
 // Accounts already holding at least the amount are skipped.
 const { JsonRpcProvider, Wallet, parseEther, formatEther } = require("ethers");
-const { getNetwork } = require("./networks");
+const { getNetwork, feeOverrides } = require("./networks");
 const { loadAccounts } = require("./accounts");
 
 async function main() {
@@ -30,6 +30,7 @@ async function main() {
     const tx = await deployer.sendTransaction({
       to: account.address,
       value: amount - balance,
+      ...(await feeOverrides(net, provider)),
     });
     await tx.wait();
     console.log(`${role}: topped up to ${formatEther(amount)} ${net.currency} (${tx.hash})`);

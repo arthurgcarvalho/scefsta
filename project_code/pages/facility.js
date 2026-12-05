@@ -11,7 +11,8 @@ import LockIcon from "@mui/icons-material/Lock";
 import { Button } from "@mui/material";
 import * as Constants from "../constants";
 import withMetaMask from "../components/WithMetaMask";
-import { getPageRoute } from "../solidityCalls";
+import { getPageRoute, getAllTenders } from "../solidityCalls";
+import { providers } from "ethers";
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -68,26 +69,33 @@ function Hospital() {
     setValue(newValue);
   };
 
+  // The trips this facility is the delivery verifier of, taken from the
+  // tenders on chain. A delivery verifier is shown no trip record (no pick-up
+  // address, no level of care): it confirms an arrival by the tender's id.
   const fetchPatients = async () => {
     try {
-      const res = await fetch(Constants.getPatients, {
-        headers: Constants.HEADERS,
-      });
-    const data = await res.json();
-    console.log("all patients", data);
-    setAccepted(data.filter(function (open) {
-      return open.status === "accepted";
-    }));
-
-    setIncoming(data.filter(function (open) {
-      return open.status === "incoming";
-    }));
-
-    setPending(data.filter(function (open) {
-      return open.status === "pending"
-    }));
+      const facility = String(sessionStorage.getItem("accountId")).toLowerCase();
+      const provider = new providers.Web3Provider(window.ethereum);
+      const trips = ((await getAllTenders(provider)) || [])
+        .filter((tender) =>
+          tender.details.allowedHospitals.some(
+            (hospital) => hospital.toLowerCase() === facility
+          )
+        )
+        .map((tender) => ({
+          id: Number(tender.id),
+          tenderId: Number(tender.id),
+          status: tender.strStatus,
+          provider:
+            tender.strStatus === "Open" ? "" : tender.details.tenderAccepter,
+          dueDate: tender.dueDate,
+          deliveryDate: tender.deliveryDate,
+        }));
+      setAccepted(trips.filter((trip) => trip.status === "Closed"));
+      setIncoming(trips.filter((trip) => trip.status === "InProgress"));
+      setPending(trips.filter((trip) => trip.status === "Open"));
     } catch(error) {
-      console.error("Error fetching patients", error);
+      console.error("Error fetching the trips", error);
     }
   }
 

@@ -111,7 +111,7 @@ export default function RevealBid({
           className={styles.givenRewardDiv}
         >
           <InputLabel htmlFor="filled-adornment-amount">
-            Pickup Address:
+            Pick-up Location:
           </InputLabel>
           <FilledInput
             id="filled-adornment-amount"

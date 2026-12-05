@@ -8,7 +8,6 @@ import { CircularProgress } from "@mui/material";
 import Box from "@mui/material/Box";
 import { AUCTION_INSTANCE } from "../../pages/_app";
 import { revertReason } from "../../solidityCalls";
-import * as Constants from "../../constants";
 
 export default function RetractTender({ tenderID, setTrigger }) {
   // Obtaining React Hooks from reclaimTender smart contract function
@@ -22,28 +21,9 @@ export default function RetractTender({ tenderID, setTrigger }) {
     send(tenderID);
   };
 
-  const finalizeTransaction = async () => {
-    const updatePatient = {
-      patientId: parseInt(tenderID) + 1,
-      status: "retracted",
-    };
-
-    let response = await fetch(Constants.getPatients, {
-      headers: {
-        "x-method": "update",
-        "Content-Type": "application/json",
-        Origin: Constants.APP_DOMAIN,
-      },
-      method: "POST",
-      body: JSON.stringify(updatePatient),
-    });
-
-    let status = await response.json();
-    if (status.success) {
-      setTrigger(false);
-    } else {
-      alert(`Error updating patient in DB, contact the SuperAdmin`);
-    }
+  // the tender's new state is on chain, and nowhere else
+  const finalizeTransaction = () => {
+    setTrigger(false);
   };
 
   return (

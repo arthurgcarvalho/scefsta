@@ -16,10 +16,18 @@ import { getAuctionWinner } from "../../solidityCalls";
 
 const columns = [
   { field: "id", headerName: "Tender ID", width: 100, sortable: false },
+  // from the backend database, not from the chain: the pick-up area, or the
+  // full address for the hirer that posted the tender and the provider that won it
   {
     field: "patientLocation",
-    headerName: "Patient Location",
+    headerName: "Pick-up Location",
     width: 250,
+    sortable: true,
+  },
+  {
+    field: "levelOfCare",
+    headerName: "Level of Care",
+    width: 175,
     sortable: true,
   },
   { field: "postDate", headerName: "Post Date", width: 175, sortable: true },

@@ -9,7 +9,6 @@ import Box from "@mui/material/Box";
 import { constants } from "ethers";
 import { AUCTION_INSTANCE } from "../../pages/_app";
 import { revertReason } from "../../solidityCalls";
-import * as Constants from "../../constants";
 
 /**
  * Triggers the winner determination of a tender. The contract accepts it from
@@ -40,29 +39,9 @@ export default function DetermineWinner({ tenderID, setTrigger, compact }) {
   const winner = announced ? announced.args.winner : undefined;
   const awarded = winner !== undefined && winner !== constants.AddressZero;
 
-  const finalizeTransaction = async () => {
-    const updatePatient = {
-      patientId: parseInt(tenderID) + 1,
-      // an unawarded tender leaves the lists, like a retracted one
-      status: awarded ? "incoming" : "retracted",
-    };
-
-    let response = await fetch(Constants.getPatients, {
-      headers: {
-        "x-method": "update",
-        "Content-Type": "application/json",
-        Origin: Constants.APP_DOMAIN,
-      },
-      method: "POST",
-      body: JSON.stringify(updatePatient),
-    });
-
-    let status = await response.json();
-    if (status.success) {
-      setTrigger(false);
-    } else {
-      alert(`Error updating patient in DB, contact the SuperAdmin`);
-    }
+  // the tender's new state is on chain, and nowhere else
+  const finalizeTransaction = () => {
+    setTrigger(false);
   };
 
   const outcome = () => {

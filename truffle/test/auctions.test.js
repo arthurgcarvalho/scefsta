@@ -5,6 +5,11 @@ const Web3 = require('web3');
 const web3 = new Web3();
 const BigNumber = require('bignumber.js');
 
+// A tender carries a commitment to its trip record, never
+// the record. The contract only stores the commitment, so any non-zero value
+// serves these tests.
+const TRIP_COMMITMENT = web3.utils.keccak256("a trip record, kept off chain");
+
 contract("Auctions", (accounts) => {
     let accountsInstance;
     let auctionsInstance;
@@ -20,21 +25,21 @@ contract("Auctions", (accounts) => {
         await accountsInstance.addAmbulance(accounts[5], {from: accounts[1]});
     });
 
-    // postTender(timeLimit, revealTime, deliveryTime, addr, city, state, zipcode, severity, allowedHospitals)
+    // postTender(timeLimit, revealTime, deliveryTime, tripCommitment, allowedHospitals)
     it("tests postTender", async () => {
         // .call only simulates the transaction and returns the ID the tender would get
-        let tenderId = await auctionsInstance.postTender.call(10, 60, 60, "6729 old stagecoach road", "frazeysburg", "ohio", "43822", "critical", [accounts[3]], {from: accounts[2], value: 10000});
+        let tenderId = await auctionsInstance.postTender.call(10, 60, 60, TRIP_COMMITMENT, [accounts[3]], {from: accounts[2], value: 10000});
         assert.equal(parseInt(tenderId), 0, "Tender ID's must match");
         console.log(tenderId);
-        await auctionsInstance.postTender(10, 60, 60, "6729 old stagecoach road", "frazeysburg", "ohio", "43822", "critical", [accounts[3]], {from: accounts[2], value: 10000});
-        tenderId = await auctionsInstance.postTender.call(10, 60, 60, "6729 old stagecoach road", "frazeysburg", "ohio", "43822", "critical", [accounts[3]], {from: accounts[2], value: 10000});
+        await auctionsInstance.postTender(10, 60, 60, TRIP_COMMITMENT, [accounts[3]], {from: accounts[2], value: 10000});
+        tenderId = await auctionsInstance.postTender.call(10, 60, 60, TRIP_COMMITMENT, [accounts[3]], {from: accounts[2], value: 10000});
         assert.equal(parseInt(tenderId), 1, "Tender ID's must match");
         console.log(tenderId);
     });
 
     it("tests secretBid", async () => {
-        let tenderId = await auctionsInstance.postTender.call(100, 60, 60, "6729 old stagecoach road", "frazeysburg", "ohio", "43822", "critical", [accounts[3]], {from: accounts[2], value: 10000});
-        await auctionsInstance.postTender(100, 60, 60, "6729 old stagecoach road", "frazeysburg", "ohio", "43822", "critical", [accounts[3]], {from: accounts[2], value: 10000});
+        let tenderId = await auctionsInstance.postTender.call(100, 60, 60, TRIP_COMMITMENT, [accounts[3]], {from: accounts[2], value: 10000});
+        await auctionsInstance.postTender(100, 60, 60, TRIP_COMMITMENT, [accounts[3]], {from: accounts[2], value: 10000});
         // the commitment binds the tender, the bidder, the bid (100) and a secret nonce (10)
         let hash = web3.utils.keccak256(web3.eth.abi.encodeParameters(["uint256", "address", "uint256", "uint256"], [tenderId.toString(), accounts[4], 100, 10]));
         assert.equal(await auctionsInstance.commitmentOf(tenderId, accounts[4], 100, 10), hash, "Commitments must match");

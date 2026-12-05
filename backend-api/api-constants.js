@@ -1,7 +1,7 @@
 // Database constansts, used in queries with the database
 // table names
 exports.Users = "Users";
-exports.Patients = "Patients";
+exports.TripRecords = "TripRecords";
 exports.Salts = "Salts";
 
 // user table variables
@@ -22,16 +22,12 @@ exports.licensePlate = "licensePlate";
 exports.initiatorType = "initiatorType";
 exports.accountType = "accountType";
 exports.transportCompany = "transportCompany";
-exports.severity = "severity";
 
-// patient table variables
-exports.patientId = "patientId";
-exports.name = "name";
-exports.gender = "gender";
-exports.age = "age";
-exports.status = "status";
-exports.injuries = "injuries";
-exports.mech = "mechanismOfInjury";
+// trip record table variables (with address, city, state, zipcode above)
+exports.tenderId = "tenderId";
+exports.levelOfCare = "levelOfCare";
+exports.tripNonce = "tripNonce";
+exports.tripCommitment = "tripCommitment";
 
 // salt table variables
 exports.saltId = "saltId";

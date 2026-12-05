@@ -15,7 +15,6 @@ export default function Tenders(props) {
           popUpChecked={popUpChecked}
           openTenders={true}
           biddingForm={biddingForm}
-          patients={props.patients}
           getWinner={props.getWinner}
         />
       }

@@ -11,8 +11,8 @@
     overflow-y: scroll;
 }
 
-.colorCard {
-    width: 30%;
+.aboutCard {
+    width: 60%;
     min-width: 350px;
     margin: auto;
     margin-top: 1%;
@@ -20,8 +20,8 @@
 
 
 @media only screen and (max-width: 769px) {
-    .colorCard {
-        width: 80%;
+    .aboutCard {
+        width: 90%;
     }
     .mobileFull {
         width: 100%;

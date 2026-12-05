@@ -22,32 +22,33 @@ CREATE TABLE Users (
             PRIMARY KEY (walletId)
 );
 
-CREATE TABLE Patients (
-            patientId           INT             NOT NULL AUTO_INCREMENT,
-            name                VARCHAR(50),
-            gender              VARCHAR(20),
-            age                 INT,
+-- The trip record of each tender, keyed by the tender's id in the Auctions
+-- contract: the private side of a tender. None of this is written to the
+-- blockchain. The tender on chain carries only tripCommitment, a hash of the
+-- five fields of the record and tripNonce; the record itself exists only in
+-- this table. It holds nothing that names the patient.
+CREATE TABLE TripRecords (
+            tenderId            INT             NOT NULL,
             address             VARCHAR(50)     NOT NULL,
             city                VARCHAR(50)     NOT NULL,
             state               VARCHAR(50)     NOT NULL,
-            zipcode             INT             NOT NULL,
-            injuries            VARCHAR(200),
-            mechanismOfInjury   VARCHAR(50),
-            severity            VARCHAR(50),
-            status              ENUM('pending', 'incoming', 'accepted', 'reclaimed', 'retracted')     NOT NULL,
-            PRIMARY KEY (patientId)
+            zipcode             VARCHAR(10)     NOT NULL,
+            levelOfCare         VARCHAR(30)     NOT NULL,
+            tripNonce           VARCHAR(66)     NOT NULL,
+            tripCommitment      VARCHAR(66)     NOT NULL,
+            PRIMARY KEY (tenderId)
 );
 
+-- What a provider needs to open its sealed bids, under the tender's id.
 CREATE TABLE Salts (
             saltId int NOT NULL AUTO_INCREMENT,
             walletId VARCHAR(100) NOT NULL,
-            patientId int NOT NULL,
+            tenderId int NOT NULL,
             bidId int NOT NULL,
             saltVal VARCHAR(66) NOT NULL,
             bidVal VARCHAR(78) NOT NULL,
             PRIMARY KEY (saltId),
-            FOREIGN KEY (walletId) REFERENCES Users(walletId),
-            FOREIGN KEY (patientId) REFERENCES Patients(patientId)
+            FOREIGN KEY (walletId) REFERENCES Users(walletId)
 );
 
 /*** Default Data ***/
@@ -81,7 +82,6 @@ INSERT INTO Users(walletId, address, city, state, zipcode, transportCompany, lic
 
 /******* Test Data ******/
 /* Patients */
--- insert into Patients (address, city, state, zipcode, injuries, mechanismOfInjury, status) values ('71453 Gale Alley', 'Philadelphia', 'Pennsylvania', 41035, 'broken arm', 'car accident', 'reclaimed');
 
 /*
     CREATE USER 'testuser'@'localhost' IDENTIFIED BY 'alpine';

@@ -1,0 +1,41 @@
+{
+  "measuredAt": "2026-11-27T19:36:39.231Z",
+  "networks": {
+    "ethereum": {
+      "label": "Ethereum",
+      "rpcUrl": "https://ethereum-rpc.publicnode.com",
+      "blocks": [
+        26508382,
+        26508682
+      ],
+      "mean": 12,
+      "median": 12,
+      "p95": 12,
+      "max": 12
+    },
+    "polygon": {
+      "label": "Polygon PoS",
+      "rpcUrl": "https://gateway.tenderly.co/public/polygon",
+      "blocks": [
+        98068187,
+        98068487
+      ],
+      "mean": 1.5,
+      "median": 2,
+      "p95": 2,
+      "max": 2
+    },
+    "avalanche": {
+      "label": "Avalanche C-Chain",
+      "rpcUrl": "https://avalanche-c-chain-rpc.publicnode.com",
+      "blocks": [
+        101569725,
+        101570025
+      ],
+      "mean": 0.927,
+      "median": 1,
+      "p95": 2,
+      "max": 5
+    }
+  }
+}

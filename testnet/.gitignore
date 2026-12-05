@@ -1,3 +1,6 @@
 node_modules
 build
 accounts.json
+latency-state.json
+trip-records
+migration

@@ -19,8 +19,14 @@ import FormAddress from "../FormComponents/FormAddress";
 import stylesP from "../../styles/Popup.module.css";
 import { AllowedHospitals } from "./AllowedHospitals";
 import Popup from "../Popup/Popup";
-import { FormInjury } from "../FormComponents/FormInjury";
 import { FormPrivate } from "../FormComponents/FormPrivate";
+import { providers } from "ethers";
+import {
+  LEVELS_OF_CARE,
+  newTripNonce,
+  tripCommitmentOf,
+  storeTripRecord,
+} from "../../tripRecord";
 import { DateTimePicker } from "@mui/x-date-pickers";
 import PropTypes from "prop-types";
 import dayjs from "dayjs";
@@ -58,10 +64,22 @@ function a11yProps(index) {
   };
 }
 
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * The form a transportation hirer posts a tender with.
+ *
+ * The pick-up address is the tender's trip record and stays off the
+ * blockchain: the form sends the contract the level of care and a commitment
+ * (a hash of the address and a random nonce, computed in this browser), and
+ * stores the address and the nonce in the backend database under the id of
+ * the new tender.
+ */
 export default function TenderForm(props) {
-  const [injuryType, setInjuryType] = useState([]);
-  const [severity, setSeverity] = useState("");
-  const [mechanismofInjury, setMechanismOfInjury] = useState([]);
+  const [levelOfCare, setLevelOfCare] = useState("");
+  // the record of the tender being posted: { place, levelOfCare, nonce, commitment }
+  const [trip, setTrip] = useState();
+  const [finalizing, setFinalizing] = useState(false);
   const [tenderAmt, setTenderAmt] = useState();
   const [auctionLength, setAuctionLength] = useState();
   const [revealLength, setRevealLength] = useState();
@@ -125,20 +143,8 @@ export default function TenderForm(props) {
     }
   };
 
-  const handleChangeInjury = (event) => {
-    const {
-      target: { value },
-    } = event;
-    setInjuryType(
-      // On autofill we get a the stringified value.
-      typeof value === "string" ? value.split(",") : value
-    );
-  };
-  const handleChangeSeverity = (event) => {
-    setSeverity(event.target.value);
-  };
-  const handleSetMechOfInjury = (event) => {
-    setMechanismOfInjury(event.target.value);
+  const handleChangeLevelOfCare = (event) => {
+    setLevelOfCare(event.target.value);
   };
 
   const verifyNumber = (number) => {
@@ -188,7 +194,8 @@ export default function TenderForm(props) {
 
   // auctionLength - how long in minutes the ambulnaces have to bid in the auction
   // revealLength - how long in minutes they then have to reveal their bids
-  // location - the location of the incident
+  // levelOfCare - the level of care the trip requires, and
+  // location - the pick-up address: committed to, never sent to the contract
   // allowed hospitals - hospitals that are near enough to service patient(s)
   const confirm = async (event) => {
     event.preventDefault();
@@ -214,6 +221,21 @@ export default function TenderForm(props) {
       return;
     }
 
+    if (levelOfCare === "") {
+      alert("Please select the level of care the trip requires");
+      return;
+    }
+    const place = {
+      address: location.trim(),
+      city: city.trim(),
+      state: stateIn,
+      zipcode: zipcode.trim(),
+    };
+    if (!place.address || !place.city || !place.state || !place.zipcode) {
+      alert("Please enter the pick-up address");
+      return;
+    }
+
     // if the selection is date time perform check, if not run smart contract call
     if (dateTimeIsValid) {
       // the contract counts the delivery time from the end of the reveal period
@@ -224,80 +246,67 @@ export default function TenderForm(props) {
         return;
       }
 
-      send1(
-        auctionSec,
-        revealSec,
-        inputDeliveryTime,
-        location,
-        city,
-        stateIn,
-        zipcode,
-        severity,
-        allowedHospitals,
-        { value: tenderAmt }
-      );
-    } else {
-      send1(
-        auctionSec,
-        revealSec,
-        deliverySec,
-        location,
-        city,
-        stateIn,
-        zipcode,
-        severity,
-        allowedHospitals,
-        { value: tenderAmt }
-      );
+      deliverySec = inputDeliveryTime;
     }
+
+    // Seal the trip record: the pick-up address and the level of care. The
+    // contract gets the commitment and nothing else of it; the record and
+    // the nonce never leave this page until they are stored in the backend
+    // database (finalizeTransaction).
+    const record = { ...place, levelOfCare: LEVELS_OF_CARE[levelOfCare] };
+    const nonce = newTripNonce();
+    const commitment = tripCommitmentOf(record, nonce);
+    setTrip({ record, nonce, commitment });
+    send1(
+      auctionSec,
+      revealSec,
+      deliverySec,
+      commitment,
+      allowedHospitals,
+      { value: tenderAmt }
+    );
   };
 
-  const finalizeTransaction = async () => {
-    let newPatient = {};
-
-    if (!severity || severity === "") {
-      newPatient = {
-        injury: "N/A",
-        mechanism_of_injury: "N/A",
-        address: location,
-        city: city,
-        state: stateIn,
-        status: "pending",
-        isAccepted: false,
-        zipcode: zipcode,
-        severity: "Appt",
-      };
-
-      setSeverity("Appt");
-    } else {
-      newPatient = {
-        injury: injuryType,
-        mechanism_of_injury: mechanismofInjury,
-        address: location,
-        city: city,
-        state: stateIn,
-        status: "pending",
-        isAccepted: false,
-        zipcode: zipcode,
-        severity: severity,
-      };
+  // the id the contract gave the tender, found by its commitment (the newest
+  // first; the node may need a moment to show a tender that was just mined)
+  const findTenderId = async () => {
+    const provider = new providers.Web3Provider(window.ethereum);
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const tenders = await AUCTION_INSTANCE.connect(provider).getAllTenders();
+      for (let i = tenders.length - 1; i >= 0; i--) {
+        if (
+          tenders[i].details.tripCommitment.toLowerCase() ===
+          trip.commitment.toLowerCase()
+        ) {
+          return tenders[i].tenderId.toNumber();
+        }
+      }
+      await sleep(3000);
     }
+    return undefined;
+  };
 
-    let response = await fetch(Constants.getPatients, {
-      headers: {
-        "x-method": "insert",
-        "Content-Type": "application/json",
-        Origin: Constants.APP_DOMAIN,
-      },
-      method: "POST",
-      body: JSON.stringify(newPatient),
+  // stores the trip record in the backend database, under the tender's id
+  const finalizeTransaction = async () => {
+    setFinalizing(true);
+    const tenderId = await findTenderId();
+    if (tenderId === undefined) {
+      setFinalizing(false);
+      alert("The new tender is not visible on the network yet, please try again");
+      return;
+    }
+    // the backend takes the record only from the account that posted the
+    // tender, and only if it opens the commitment the tender carries
+    const stored = await storeTripRecord(sessionStorage.getItem("accountId"), {
+      tenderId: tenderId,
+      ...trip.record,
+      tripNonce: trip.nonce,
     });
-
-    let status = await response.json();
-    if (status.success) {
+    setFinalizing(false);
+    if (stored) {
       props.setTrigger(false);
     } else {
-      alert(`Error adding patient to DB, contact the SuperAdmin`);
+      alert(`Error adding the trip record to the DB, contact the SuperAdmin`);
     }
   };
 
@@ -325,34 +334,18 @@ export default function TenderForm(props) {
   //   );
   // };
 
+  // the same trip details for every kind of hirer
   const FormInput = () => {
-    if (type === "emergency") {
-      return (
-        <FormInjury
-          injuryType={injuryType}
-          handleChangeInjury={handleChangeInjury}
-          severity={severity}
-          handleChangeSeverity={handleChangeSeverity}
-          mechanismofInjury={mechanismofInjury}
-          handleSetMechOfInjury={handleSetMechOfInjury}
-        />
-      );
-    } else if (type === "private" || type === "facility") {
-      return (
-        <FormPrivate
-          injuryType={injuryType}
-          handleChangeInjury={handleChangeInjury}
-          severity={severity}
-          handleChangeSeverity={handleChangeSeverity}
-          mechanismofInjury={mechanismofInjury}
-          handleSetMechOfInjury={handleSetMechOfInjury}
-          allowedHospitals={allowedHospitals}
-          selectedData={selectedData}
-          handleChange={handleChange}
-          value={value}
-        />
-      );
-    }
+    return (
+      <FormPrivate
+        levelOfCare={levelOfCare}
+        handleChangeLevelOfCare={handleChangeLevelOfCare}
+        allowedHospitals={allowedHospitals}
+        selectedData={selectedData}
+        handleChange={handleChange}
+        value={value}
+      />
+    );
   };
 
   if (loading) {
@@ -375,8 +368,14 @@ export default function TenderForm(props) {
           className={styles.tenderForm}
           onSubmit={handleSetAllowedHospitals}
         >
-          <h2 className={styles.headingText}>Location</h2>
+          <h2 className={styles.headingText}>Pick-up Location</h2>
           <FormAddress handleAddFormData={handleAddFormData} />
+          <Alert severity="info" style={{ marginTop: ".5rem" }}>
+            The pick-up address and the level of care are not written to the
+            blockchain. They are stored in this application&apos;s database,
+            which shows them to the registered providers that can bid on the
+            tender; the tender carries only a commitment (a hash) to them.
+          </Alert>
           <ButtonGroup variant="contained" aria-label="outlined button group">
             <Button
               style={{ marginTop: ".25rem" }}
@@ -533,7 +532,11 @@ export default function TenderForm(props) {
                   Your transaction was successful! Please click the button to
                   finalize the transaction.
                 </Alert>
-                <Button color="success" onClick={finalizeTransaction}>
+                <Button
+                  color="success"
+                  onClick={finalizeTransaction}
+                  disabled={finalizing}
+                >
                   Finalize and Exit
                 </Button>
               </div>

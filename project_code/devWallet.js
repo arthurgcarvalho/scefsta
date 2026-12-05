@@ -9,8 +9,10 @@
 //
 // The page never holds a private key. Transactions are handed to the backend
 // API (backend-api/devWallet.js), which holds the keys, signs and broadcasts
-// them, and only for this deployment's contracts. Everything else (reads, gas
-// estimates, receipts) goes straight to the network's public RPC.
+// them, and only for this deployment's contracts. The same service signs the
+// application's sign-in challenge (session.js) and no other message.
+// Everything else (reads, gas estimates, receipts) goes straight to the
+// network's public RPC.
 //
 // It is never installed unless the flag is set, and must only ever be used
 // with throw-away testnet accounts: whoever can open the app can act as them.
@@ -133,6 +135,26 @@ export function installDevWallet({
     return hash;
   }
 
+  // The backend signs the sign-in challenge it issued itself, and nothing
+  // else. params: [message as hexadecimal or text, account]
+  async function signIn(params) {
+    const wallet = current();
+    if (params[1] && params[1].toLowerCase() !== wallet.address.toLowerCase()) {
+      throw rpcError(4100, "The message is not for the selected dev-wallet account");
+    }
+    const message = utils.isHexString(params[0]) ? utils.toUtf8String(params[0]) : params[0];
+    const response = await fetch(signerUrl.replace(/send$/, "sign-in"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ from: wallet.address, message }),
+    });
+    const answer = await response.json().catch(() => ({}));
+    if (!response.ok || !answer.signature) {
+      throw rpcError(4200, answer.error || "The dev wallet does not sign this message");
+    }
+    return answer.signature;
+  }
+
   async function request({ method, params = [] }) {
     switch (method) {
       case "eth_requestAccounts":
@@ -159,9 +181,10 @@ export function installDevWallet({
       case "eth_sendTransaction":
         return sendTransaction(params[0]);
       case "personal_sign":
+        // only the application's sign-in challenge
+        return signIn(params);
       case "eth_sign":
       case "eth_signTypedData_v4":
-        // the app never signs messages, so the signing service does not either
         throw rpcError(4200, "The dev wallet does not sign messages");
       default:
         return rpc.send(method, params);

@@ -1,0 +1,1520 @@
+{
+  "generatedAt": "2026-11-28T15:39:24.625Z",
+  "networks": {
+    "sepolia": {
+      "conditions": {
+        "label": "Ethereum Sepolia",
+        "chainId": 11155111,
+        "rpcUrl": "https://ethereum-sepolia-rpc.publicnode.com",
+        "accountsAddress": "0xEF2486576172193Ae9a407ee2A7d8424E8c1B615",
+        "auctionsAddress": "0x617435AB5aDb401E2BCb90F7Ff06e8785Ed67f92",
+        "from": "2026-11-27T19:36:00.518Z",
+        "to": "2026-11-27T20:22:40.623Z",
+        "periods": "2026-11-27 19:36 to 20:22 UTC",
+        "auctions": 46,
+        "transactions": 433,
+        "blocksObserved": 244,
+        "blockIntervalMean": 12.741,
+        "blockIntervalMax": 36,
+        "headLagMedian": 1.009,
+        "gasPriceGweiMedian": 0.010000014,
+        "finalityLag": {
+          "safe": 696,
+          "finalized": 1080
+        },
+        "clockOffsetMs": 854,
+        "rpcCalls": 16747,
+        "rpcErrors": 15,
+        "failures": []
+      },
+      "transactions": {
+        "postTender": {
+          "n": 46,
+          "median": 7.976500153541565,
+          "mean": 8.481673924819283,
+          "p90": 8.470499873161316,
+          "min": 6.116999864578247,
+          "max": 20.04099988937378,
+          "blockTimestampMinusSubmit": {
+            "n": 46,
+            "median": 6.821999907493591,
+            "mean": 7.262847833011461,
+            "p90": 7.227499961853027,
+            "min": 4.872999906539917,
+            "max": 19.019999980926514
+          }
+        },
+        "secretBid": {
+          "n": 149,
+          "median": 12.125,
+          "mean": 13.18146980048826,
+          "p90": 12.756400108337402,
+          "min": 11.094000101089478,
+          "max": 24.524999856948853,
+          "blockTimestampMinusSubmit": {
+            "n": 149,
+            "median": 10.963000059127808,
+            "mean": 11.883046987072733,
+            "p90": 11.535000085830688,
+            "min": 9.141999959945679,
+            "max": 23.104000091552734
+          }
+        },
+        "revealBid": {
+          "n": 143,
+          "median": 12.91100001335144,
+          "mean": 10.573230770084407,
+          "p90": 13.154000043869019,
+          "min": 1.5190000534057617,
+          "max": 13.610999822616577,
+          "blockTimestampMinusSubmit": {
+            "n": 143,
+            "median": 11.98200011253357,
+            "mean": 9.386454550536362,
+            "p90": 11.993000030517578,
+            "min": -0.016000032424926758,
+            "max": 12.000999927520752
+          }
+        },
+        "determineWinner": {
+          "n": 46,
+          "median": 13.120499968528748,
+          "mean": 10.332347823225934,
+          "p90": 13.84849989414215,
+          "min": 1.6159999370574951,
+          "max": 15.460000038146973,
+          "blockTimestampMinusSubmit": {
+            "n": 46,
+            "median": 11.985999941825867,
+            "mean": 8.861978245818097,
+            "p90": 11.997999906539917,
+            "min": -0.013000011444091797,
+            "max": 12.013000011444092
+          }
+        },
+        "verifyDelivery": {
+          "n": 41,
+          "median": 11.733000040054321,
+          "mean": 14.054731735369055,
+          "p90": 23.997999906539917,
+          "min": 10.789000034332275,
+          "max": 34.687000036239624,
+          "blockTimestampMinusSubmit": {
+            "n": 41,
+            "median": 10.578999996185303,
+            "mean": 12.762317087592148,
+            "p90": 22.73200011253357,
+            "min": 9.535000085830688,
+            "max": 32.473000049591064
+          }
+        },
+        "all": {
+          "n": 425,
+          "median": 12.169000148773193,
+          "mean": 11.571058828129487,
+          "p90": 13.30260000228882,
+          "min": 1.5190000534057617,
+          "max": 34.687000036239624
+        }
+      },
+      "sweep": [
+        {
+          "window": 12,
+          "title": "12 + 12",
+          "auctions": 2,
+          "awardedWithAllBids": 0,
+          "awarded": 0,
+          "unawarded": 2,
+          "commitsOk": 0,
+          "revealsOk": 0,
+          "bids": 4,
+          "endToEnd": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "endToEndAnyOutcome": {
+            "n": 2,
+            "median": 45.455,
+            "mean": 45.455,
+            "p90": 46.1166,
+            "min": 44.628,
+            "max": 46.282
+          }
+        },
+        {
+          "window": 24,
+          "title": "24 + 24",
+          "auctions": 8,
+          "awardedWithAllBids": 7,
+          "awarded": 7,
+          "unawarded": 1,
+          "commitsOk": 16,
+          "revealsOk": 14,
+          "bids": 16,
+          "endToEnd": {
+            "n": 7,
+            "median": 67.157,
+            "mean": 64.52185714285714,
+            "p90": 68.8076,
+            "min": 56.02,
+            "max": 69.113
+          },
+          "endToEndAnyOutcome": {
+            "n": 8,
+            "median": 67.2715,
+            "mean": 64.91737499999999,
+            "p90": 68.7567,
+            "min": 56.02,
+            "max": 69.113
+          }
+        },
+        {
+          "window": 36,
+          "title": "36 + 36",
+          "auctions": 8,
+          "awardedWithAllBids": 8,
+          "awarded": 8,
+          "unawarded": 0,
+          "commitsOk": 16,
+          "revealsOk": 16,
+          "bids": 16,
+          "endToEnd": {
+            "n": 8,
+            "median": 92.0735,
+            "mean": 92.04299999999999,
+            "p90": 96.1468,
+            "min": 81.023,
+            "max": 104.208
+          },
+          "endToEndAnyOutcome": {
+            "n": 8,
+            "median": 92.0735,
+            "mean": 92.04299999999999,
+            "p90": 96.1468,
+            "min": 81.023,
+            "max": 104.208
+          }
+        },
+        {
+          "window": "24+12",
+          "lead": 6,
+          "title": "24 + 12, sent 6 s ahead",
+          "auctions": 8,
+          "awardedWithAllBids": 8,
+          "awarded": 8,
+          "unawarded": 0,
+          "commitsOk": 16,
+          "revealsOk": 16,
+          "bids": 16,
+          "endToEnd": {
+            "n": 8,
+            "median": 43.831,
+            "mean": 45.625875,
+            "p90": 48.5558,
+            "min": 43.42,
+            "max": 57.415
+          },
+          "endToEndAnyOutcome": {
+            "n": 8,
+            "median": 43.831,
+            "mean": 45.625875,
+            "p90": 48.5558,
+            "min": 43.42,
+            "max": 57.415
+          }
+        }
+      ],
+      "lags": {
+        "commit": {
+          "n": 16,
+          "median": 12,
+          "mean": 15,
+          "p90": 24,
+          "min": 12,
+          "max": 24
+        },
+        "reveal": {
+          "n": 16,
+          "median": 6,
+          "mean": 6,
+          "p90": 12,
+          "min": 0,
+          "max": 12
+        },
+        "commitCounts": "12 s: 12, 24 s: 4",
+        "revealCounts": "0 s: 8, 12 s: 8",
+        "requestToPostBlock": {
+          "n": 46,
+          "median": 6.821999907493591,
+          "mean": 7.263173906699471,
+          "p90": 7.227499961853027,
+          "min": 4.872999906539917,
+          "max": 19.019999980926514
+        },
+        "deadlineToAwardKnown": {
+          "n": 37,
+          "median": 13.223999977111816,
+          "mean": 10.940648652411795,
+          "p90": 13.912400007247925,
+          "min": 1.61899995803833,
+          "max": 15.446000099182129
+        },
+        "revealRetries": 0
+      },
+      "workload": [
+        {
+          "title": "1 auction, 2 bidders (from section 3)",
+          "auctions": 8,
+          "awardedWithAllBids": 8,
+          "awarded": 8,
+          "unawarded": 0,
+          "commitsOk": 16,
+          "revealsOk": 16,
+          "bids": 16,
+          "endToEnd": {
+            "n": 8,
+            "median": 92.0735,
+            "mean": 92.04299999999999,
+            "p90": 96.1468,
+            "min": 81.023,
+            "max": 104.208
+          },
+          "endToEndAnyOutcome": {
+            "n": 8,
+            "median": 92.0735,
+            "mean": 92.04299999999999,
+            "p90": 96.1468,
+            "min": 81.023,
+            "max": 104.208
+          },
+          "window": 36,
+          "batches": 8,
+          "transactionsPerBatch": 7,
+          "blocksForBids": 1,
+          "blocksForTenders": 1,
+          "maxCommitLag": 24,
+          "maxRevealLag": 12
+        },
+        {
+          "title": "1 auction, 5 bidders",
+          "auctions": 2,
+          "awardedWithAllBids": 2,
+          "awarded": 2,
+          "unawarded": 0,
+          "commitsOk": 10,
+          "revealsOk": 10,
+          "bids": 10,
+          "endToEnd": {
+            "n": 2,
+            "median": 92.23,
+            "mean": 92.23,
+            "p90": 92.4772,
+            "min": 91.921,
+            "max": 92.539
+          },
+          "endToEndAnyOutcome": {
+            "n": 2,
+            "median": 92.23,
+            "mean": 92.23,
+            "p90": 92.4772,
+            "min": 91.921,
+            "max": 92.539
+          },
+          "window": 36,
+          "batches": 2,
+          "transactionsPerBatch": 13,
+          "blocksForBids": 1,
+          "blocksForTenders": 1,
+          "maxCommitLag": 12,
+          "maxRevealLag": 12
+        },
+        {
+          "title": "1 auction, 10 bidders",
+          "auctions": 2,
+          "awardedWithAllBids": 2,
+          "awarded": 2,
+          "unawarded": 0,
+          "commitsOk": 20,
+          "revealsOk": 20,
+          "bids": 20,
+          "endToEnd": {
+            "n": 2,
+            "median": 91.65350000000001,
+            "mean": 91.65350000000001,
+            "p90": 91.74350000000001,
+            "min": 91.541,
+            "max": 91.766
+          },
+          "endToEndAnyOutcome": {
+            "n": 2,
+            "median": 91.65350000000001,
+            "mean": 91.65350000000001,
+            "p90": 91.74350000000001,
+            "min": 91.541,
+            "max": 91.766
+          },
+          "window": 36,
+          "batches": 2,
+          "transactionsPerBatch": 23,
+          "blocksForBids": 1,
+          "blocksForTenders": 1,
+          "maxCommitLag": 24,
+          "maxRevealLag": 12
+        },
+        {
+          "title": "10 auctions at once, 5 bidders each",
+          "auctions": 10,
+          "awardedWithAllBids": 10,
+          "awarded": 10,
+          "unawarded": 0,
+          "commitsOk": 50,
+          "revealsOk": 50,
+          "bids": 50,
+          "endToEnd": {
+            "n": 10,
+            "median": 86.56049999999999,
+            "mean": 86.566,
+            "p90": 92.2633,
+            "min": 80.871,
+            "max": 92.284
+          },
+          "endToEndAnyOutcome": {
+            "n": 10,
+            "median": 86.56049999999999,
+            "mean": 86.566,
+            "p90": 92.2633,
+            "min": 80.871,
+            "max": 92.284
+          },
+          "window": 36,
+          "batches": 1,
+          "transactionsPerBatch": 130,
+          "blocksForBids": 1,
+          "blocksForTenders": 1,
+          "maxCommitLag": 12,
+          "maxRevealLag": 12
+        }
+      ],
+      "failures": [
+        {
+          "scenario": "one of five bidders does not reveal",
+          "window": 36,
+          "auctions": 1,
+          "outcomes": "awarded",
+          "endToEnd": {
+            "n": 1,
+            "median": 92.491,
+            "mean": 92.491,
+            "p90": 92.491,
+            "min": 92.491,
+            "max": 92.491
+          },
+          "bidsCounted": "4",
+          "bidders": 5,
+          "failedRevealsRecorded": "1",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "neither of two bidders reveals",
+          "window": 36,
+          "auctions": 1,
+          "outcomes": "unawarded",
+          "endToEnd": {
+            "n": 1,
+            "median": 92.479,
+            "mean": 92.479,
+            "p90": 92.479,
+            "min": 92.479,
+            "max": 92.479
+          },
+          "bidsCounted": "0",
+          "bidders": 2,
+          "failedRevealsRecorded": "2",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "no bids",
+          "window": 36,
+          "auctions": 1,
+          "outcomes": "unawarded",
+          "endToEnd": {
+            "n": 1,
+            "median": 92.382,
+            "mean": 92.382,
+            "p90": 92.382,
+            "min": 92.382,
+            "max": 92.382
+          },
+          "bidsCounted": "0",
+          "bidders": 0,
+          "failedRevealsRecorded": "0",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "one of five bids arrives after the commit deadline",
+          "window": 36,
+          "auctions": 1,
+          "outcomes": "awarded",
+          "endToEnd": {
+            "n": 1,
+            "median": 92.378,
+            "mean": 92.378,
+            "p90": 92.378,
+            "min": 92.378,
+            "max": 92.378
+          },
+          "bidsCounted": "4",
+          "bidders": 5,
+          "failedRevealsRecorded": "0",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "one of five reveals arrives after the reveal deadline",
+          "window": 36,
+          "auctions": 1,
+          "outcomes": "awarded",
+          "endToEnd": {
+            "n": 1,
+            "median": 92.385,
+            "mean": 92.385,
+            "p90": 92.385,
+            "min": 92.385,
+            "max": 92.385
+          },
+          "bidsCounted": "4",
+          "bidders": 5,
+          "failedRevealsRecorded": "1",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "hirer absent: a bidder triggers winner determination",
+          "window": 36,
+          "auctions": 1,
+          "outcomes": "awarded",
+          "endToEnd": {
+            "n": 1,
+            "median": 103.704,
+            "mean": 103.704,
+            "p90": 103.704,
+            "min": 103.704,
+            "max": 103.704
+          },
+          "bidsCounted": "5",
+          "bidders": 5,
+          "failedRevealsRecorded": "0",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        }
+      ],
+      "settlement": {
+        "n": 41,
+        "median": 11.733,
+        "mean": 14.054731707317075,
+        "p90": 23.998,
+        "min": 10.789,
+        "max": 34.687
+      },
+      "incidents": {
+        "reverted": 8,
+        "revertedPlanned": 2,
+        "revealsSentTooEarly": 0,
+        "outOfGas": 0,
+        "incompleteAuctions": 0,
+        "unexpectedWinners": 0,
+        "seenLate": 0,
+        "seenLateByMethod": {},
+        "seenLateRange": ""
+      }
+    },
+    "amoy": {
+      "conditions": {
+        "label": "Polygon Amoy",
+        "chainId": 80002,
+        "rpcUrl": "https://polygon-amoy-bor-rpc.publicnode.com",
+        "accountsAddress": "0x6826734bCB9eA591Eb7018f30B8ce2f5a470a1F4",
+        "auctionsAddress": "0xa67993678d19753F8fDa84159887D492e8041BCB",
+        "from": "2026-11-27T19:31:18.171Z",
+        "to": "2026-11-28T14:52:52.944Z",
+        "periods": "2026-11-27 19:31 to 19:33; 2026-11-28 14:49 to 14:52 UTC",
+        "auctions": 16,
+        "transactions": 112,
+        "blocksObserved": 318,
+        "blockIntervalMean": 1,
+        "blockIntervalMax": 1,
+        "headLagMedian": 0.48076415094339625,
+        "gasPriceGweiMedian": 56,
+        "finalityLag": {
+          "safe": null,
+          "finalized": 2
+        },
+        "clockOffsetMs": 842,
+        "rpcCalls": 2151,
+        "rpcErrors": 0,
+        "failures": []
+      },
+      "transactions": {
+        "postTender": {
+          "n": 16,
+          "median": 1.6155000925064087,
+          "mean": 1.664937511086464,
+          "p90": 1.8634999990463257,
+          "min": 1.3510000705718994,
+          "max": 1.873999834060669,
+          "blockTimestampMinusSubmit": {
+            "n": 16,
+            "median": 1.0110000371932983,
+            "mean": 0.9546250104904175,
+            "p90": 1.3739999532699585,
+            "min": 0.34800004959106445,
+            "max": 1.4279999732971191
+          }
+        },
+        "secretBid": {
+          "n": 32,
+          "median": 1.0749999284744263,
+          "mean": 1.0811874717473984,
+          "p90": 1.3357001066207885,
+          "min": 0.745999813079834,
+          "max": 1.3940000534057617,
+          "blockTimestampMinusSubmit": {
+            "n": 32,
+            "median": 0.4129999876022339,
+            "mean": 0.3713124915957451,
+            "p90": 0.8651000261306764,
+            "min": -0.13499999046325684,
+            "max": 0.874000072479248
+          }
+        },
+        "revealBid": {
+          "n": 32,
+          "median": 1.1104999780654907,
+          "mean": 1.1496562138199806,
+          "p90": 1.765500020980835,
+          "min": 0.5879998207092285,
+          "max": 1.940999984741211,
+          "blockTimestampMinusSubmit": {
+            "n": 32,
+            "median": 0.7360000610351562,
+            "mean": 0.42806249111890793,
+            "p90": 0.7465999841690063,
+            "min": -0.2650001049041748,
+            "max": 0.749000072479248
+          }
+        },
+        "determineWinner": {
+          "n": 16,
+          "median": 1.5414999723434448,
+          "mean": 1.4791249632835388,
+          "p90": 1.935999870300293,
+          "min": 1,
+          "max": 1.9869999885559082,
+          "blockTimestampMinusSubmit": {
+            "n": 16,
+            "median": 0.7439999580383301,
+            "mean": 0.7431874722242355,
+            "p90": 0.747499942779541,
+            "min": 0.7360000610351562,
+            "max": 0.75
+          }
+        },
+        "verifyDelivery": {
+          "n": 16,
+          "median": 0.9479999542236328,
+          "mean": 1.0634375214576721,
+          "p90": 1.5609999895095825,
+          "min": 0.6909999847412109,
+          "max": 1.9909999370574951,
+          "blockTimestampMinusSubmit": {
+            "n": 16,
+            "median": 0.5659999847412109,
+            "mean": 0.3631875216960907,
+            "p90": 0.775999903678894,
+            "min": -0.30299997329711914,
+            "max": 1.071000099182129
+          }
+        },
+        "all": {
+          "n": 112,
+          "median": 1.125,
+          "mean": 1.2384553381374903,
+          "p90": 1.8266001224517823,
+          "min": 0.5879998207092285,
+          "max": 1.9909999370574951
+        }
+      },
+      "sweep": [
+        {
+          "window": 3,
+          "title": "3 + 3",
+          "auctions": 4,
+          "awardedWithAllBids": 4,
+          "awarded": 4,
+          "unawarded": 0,
+          "commitsOk": 8,
+          "revealsOk": 8,
+          "bids": 8,
+          "endToEnd": {
+            "n": 4,
+            "median": 8.672,
+            "mean": 8.687999999999999,
+            "p90": 8.8005,
+            "min": 8.555,
+            "max": 8.853
+          },
+          "endToEndAnyOutcome": {
+            "n": 4,
+            "median": 8.672,
+            "mean": 8.687999999999999,
+            "p90": 8.8005,
+            "min": 8.555,
+            "max": 8.853
+          }
+        },
+        {
+          "window": 5,
+          "title": "5 + 5",
+          "auctions": 4,
+          "awardedWithAllBids": 4,
+          "awarded": 4,
+          "unawarded": 0,
+          "commitsOk": 8,
+          "revealsOk": 8,
+          "bids": 8,
+          "endToEnd": {
+            "n": 4,
+            "median": 12.718,
+            "mean": 12.72275,
+            "p90": 12.8634,
+            "min": 12.57,
+            "max": 12.885
+          },
+          "endToEndAnyOutcome": {
+            "n": 4,
+            "median": 12.718,
+            "mean": 12.72275,
+            "p90": 12.8634,
+            "min": 12.57,
+            "max": 12.885
+          }
+        },
+        {
+          "window": 8,
+          "title": "8 + 8",
+          "auctions": 4,
+          "awardedWithAllBids": 4,
+          "awarded": 4,
+          "unawarded": 0,
+          "commitsOk": 8,
+          "revealsOk": 8,
+          "bids": 8,
+          "endToEnd": {
+            "n": 4,
+            "median": 18.5995,
+            "mean": 18.619,
+            "p90": 18.7087,
+            "min": 18.532,
+            "max": 18.745
+          },
+          "endToEndAnyOutcome": {
+            "n": 4,
+            "median": 18.5995,
+            "mean": 18.619,
+            "p90": 18.7087,
+            "min": 18.532,
+            "max": 18.745
+          }
+        },
+        {
+          "window": 10,
+          "title": "10 + 10",
+          "auctions": 4,
+          "awardedWithAllBids": 4,
+          "awarded": 4,
+          "unawarded": 0,
+          "commitsOk": 8,
+          "revealsOk": 8,
+          "bids": 8,
+          "endToEnd": {
+            "n": 4,
+            "median": 22.680500000000002,
+            "mean": 22.69275,
+            "p90": 22.8142,
+            "min": 22.555,
+            "max": 22.855
+          },
+          "endToEndAnyOutcome": {
+            "n": 4,
+            "median": 22.680500000000002,
+            "mean": 22.69275,
+            "p90": 22.8142,
+            "min": 22.555,
+            "max": 22.855
+          }
+        }
+      ],
+      "lags": {
+        "commit": {
+          "n": 24,
+          "median": 1,
+          "mean": 1,
+          "p90": 1,
+          "min": 1,
+          "max": 1
+        },
+        "reveal": {
+          "n": 24,
+          "median": 1,
+          "mean": 0.75,
+          "p90": 1,
+          "min": 0,
+          "max": 1
+        },
+        "commitCounts": "1 s: 24",
+        "revealCounts": "0 s: 6, 1 s: 18",
+        "requestToPostBlock": {
+          "n": 16,
+          "median": 1.0115000009536743,
+          "mean": 0.9550624936819077,
+          "p90": 1.3739999532699585,
+          "min": 0.34800004959106445,
+          "max": 1.428999900817871
+        },
+        "deadlineToAwardKnown": {
+          "n": 16,
+          "median": 1.7745000123977661,
+          "mean": 1.7255624830722809,
+          "p90": 2.174999952316284,
+          "min": 1.2590000629425049,
+          "max": 2.236999988555908
+        },
+        "revealRetries": 0
+      },
+      "failures": [],
+      "settlement": {
+        "n": 16,
+        "median": 0.948,
+        "mean": 1.0634375,
+        "p90": 1.561,
+        "min": 0.691,
+        "max": 1.991
+      },
+      "incidents": {
+        "reverted": 0,
+        "revertedPlanned": 0,
+        "revealsSentTooEarly": 0,
+        "outOfGas": 0,
+        "incompleteAuctions": 0,
+        "unexpectedWinners": 0,
+        "seenLate": 0,
+        "seenLateByMethod": {},
+        "seenLateRange": ""
+      }
+    },
+    "fuji": {
+      "conditions": {
+        "label": "Avalanche Fuji (C-Chain)",
+        "chainId": 43113,
+        "rpcUrl": "https://api.avax-test.network/ext/bc/C/rpc",
+        "accountsAddress": "0x761A33762092E51f2CdaaF9A34543dD24EFD11D3",
+        "auctionsAddress": "0xA8e64e2568F0088d73209148a4D6462f0b6ED094",
+        "from": "2026-11-27T19:31:08.378Z",
+        "to": "2026-11-27T20:01:08.816Z",
+        "periods": "2026-11-27 19:31 to 20:01 UTC",
+        "auctions": 138,
+        "transactions": 1438,
+        "blocksObserved": 1327,
+        "blockIntervalMean": 1.361,
+        "blockIntervalMax": 9,
+        "headLagMedian": 2.302,
+        "gasPriceGweiMedian": 0.00000101,
+        "finalityLag": {
+          "safe": 5,
+          "finalized": 5
+        },
+        "clockOffsetMs": 851,
+        "rpcCalls": 12522,
+        "rpcErrors": 61,
+        "failures": []
+      },
+      "transactions": {
+        "postTender": {
+          "n": 138,
+          "median": 2.515999913215637,
+          "mean": 2.543608700019726,
+          "p90": 3.3008999586105348,
+          "min": 1.5889999866485596,
+          "max": 3.3540000915527344,
+          "blockTimestampMinusSubmit": {
+            "n": 138,
+            "median": 0.058499932289123535,
+            "mean": 0.10143478365911954,
+            "p90": 0.8889999389648438,
+            "min": -0.7279999256134033,
+            "max": 0.9309999942779541
+          }
+        },
+        "secretBid": {
+          "n": 517,
+          "median": 2.4809999465942383,
+          "mean": 2.45841006107441,
+          "p90": 2.9223999977111816,
+          "min": 1.6669998168945312,
+          "max": 3.500999927520752,
+          "blockTimestampMinusSubmit": {
+            "n": 517,
+            "median": 0.15700006484985352,
+            "mean": 0.1485261160815477,
+            "p90": 0.6444000244140625,
+            "min": -0.8090000152587891,
+            "max": 1.1340000629425049
+          }
+        },
+        "revealBid": {
+          "n": 500,
+          "median": 2.4970000982284546,
+          "mean": 3.32953400182724,
+          "p90": 4.362600183487076,
+          "min": 1.8050000667572021,
+          "max": 11.188999891281128,
+          "blockTimestampMinusSubmit": {
+            "n": 500,
+            "median": 0.7209999561309814,
+            "mean": 0.2879200000762939,
+            "p90": 0.7420001029968262,
+            "min": -0.8510000705718994,
+            "max": 0.75
+          }
+        },
+        "determineWinner": {
+          "n": 138,
+          "median": 2.3834999799728394,
+          "mean": 2.48016665638357,
+          "p90": 2.9411001205444336,
+          "min": 1.761000156402588,
+          "max": 3.8519999980926514,
+          "blockTimestampMinusSubmit": {
+            "n": 138,
+            "median": -0.25099992752075195,
+            "mean": 0.18197824644005817,
+            "p90": 0.7390000820159912,
+            "min": -0.26999998092651367,
+            "max": 0.7579998970031738
+          }
+        },
+        "verifyDelivery": {
+          "n": 125,
+          "median": 2.3309998512268066,
+          "mean": 9.267143999099732,
+          "p90": 3.1759998798370375,
+          "min": 1.7549998760223389,
+          "max": 90.16199994087219,
+          "blockTimestampMinusSubmit": {
+            "n": 125,
+            "median": -0.002000093460083008,
+            "mean": 0.00196800422668457,
+            "p90": 0.48820004463195804,
+            "min": -0.8359999656677246,
+            "max": 0.8110001087188721
+          }
+        },
+        "all": {
+          "n": 1418,
+          "median": 2.4704999923706055,
+          "mean": 3.3761911153457063,
+          "p90": 3.103999924659729,
+          "min": 1.5889999866485596,
+          "max": 90.16199994087219
+        }
+      },
+      "sweep": [
+        {
+          "window": 2,
+          "title": "2 + 2",
+          "auctions": 6,
+          "awardedWithAllBids": 0,
+          "awarded": 1,
+          "unawarded": 5,
+          "commitsOk": 2,
+          "revealsOk": 1,
+          "bids": 12,
+          "endToEnd": {
+            "n": 0,
+            "median": null,
+            "mean": null,
+            "p90": null,
+            "min": null,
+            "max": null
+          },
+          "endToEndAnyOutcome": {
+            "n": 6,
+            "median": 6.662000000000001,
+            "mean": 6.730166666666666,
+            "p90": 7.254,
+            "min": 6.258,
+            "max": 7.488
+          }
+        },
+        {
+          "window": 3,
+          "title": "3 + 3",
+          "auctions": 10,
+          "awardedWithAllBids": 9,
+          "awarded": 10,
+          "unawarded": 0,
+          "commitsOk": 19,
+          "revealsOk": 19,
+          "bids": 20,
+          "endToEnd": {
+            "n": 9,
+            "median": 8.665,
+            "mean": 8.687222222222223,
+            "p90": 9.1148,
+            "min": 8.033,
+            "max": 9.63
+          },
+          "endToEndAnyOutcome": {
+            "n": 10,
+            "median": 8.646999999999998,
+            "mean": 8.640600000000001,
+            "p90": 9.0504,
+            "min": 8.033,
+            "max": 9.63
+          }
+        },
+        {
+          "window": 5,
+          "title": "5 + 5",
+          "auctions": 10,
+          "awardedWithAllBids": 10,
+          "awarded": 10,
+          "unawarded": 0,
+          "commitsOk": 20,
+          "revealsOk": 20,
+          "bids": 20,
+          "endToEnd": {
+            "n": 10,
+            "median": 12.497,
+            "mean": 12.3858,
+            "p90": 12.842,
+            "min": 11.742,
+            "max": 13.175
+          },
+          "endToEndAnyOutcome": {
+            "n": 10,
+            "median": 12.497,
+            "mean": 12.3858,
+            "p90": 12.842,
+            "min": 11.742,
+            "max": 13.175
+          }
+        },
+        {
+          "window": 8,
+          "title": "8 + 8",
+          "auctions": 10,
+          "awardedWithAllBids": 10,
+          "awarded": 10,
+          "unawarded": 0,
+          "commitsOk": 20,
+          "revealsOk": 20,
+          "bids": 20,
+          "endToEnd": {
+            "n": 10,
+            "median": 18.1995,
+            "mean": 18.3524,
+            "p90": 19.0293,
+            "min": 17.328,
+            "max": 19.275
+          },
+          "endToEndAnyOutcome": {
+            "n": 10,
+            "median": 18.1995,
+            "mean": 18.3524,
+            "p90": 19.0293,
+            "min": 17.328,
+            "max": 19.275
+          }
+        },
+        {
+          "window": 10,
+          "title": "10 + 10",
+          "auctions": 10,
+          "awardedWithAllBids": 10,
+          "awarded": 10,
+          "unawarded": 0,
+          "commitsOk": 20,
+          "revealsOk": 20,
+          "bids": 20,
+          "endToEnd": {
+            "n": 10,
+            "median": 22.408,
+            "mean": 22.512700000000002,
+            "p90": 23.0374,
+            "min": 22.007,
+            "max": 23.266
+          },
+          "endToEndAnyOutcome": {
+            "n": 10,
+            "median": 22.408,
+            "mean": 22.512700000000002,
+            "p90": 23.0374,
+            "min": 22.007,
+            "max": 23.266
+          }
+        },
+        {
+          "window": 15,
+          "title": "15 + 15",
+          "auctions": 6,
+          "awardedWithAllBids": 6,
+          "awarded": 6,
+          "unawarded": 0,
+          "commitsOk": 12,
+          "revealsOk": 12,
+          "bids": 12,
+          "endToEnd": {
+            "n": 6,
+            "median": 32.9785,
+            "mean": 32.904833333333336,
+            "p90": 33.1175,
+            "min": 32.465,
+            "max": 33.126
+          },
+          "endToEndAnyOutcome": {
+            "n": 6,
+            "median": 32.9785,
+            "mean": 32.904833333333336,
+            "p90": 33.1175,
+            "min": 32.465,
+            "max": 33.126
+          }
+        }
+      ],
+      "lags": {
+        "commit": {
+          "n": 72,
+          "median": 2,
+          "mean": 1.875,
+          "p90": 2,
+          "min": 1,
+          "max": 3
+        },
+        "reveal": {
+          "n": 72,
+          "median": 0,
+          "mean": 0.2222222222222222,
+          "p90": 1,
+          "min": 0,
+          "max": 1
+        },
+        "commitCounts": "1 s: 16, 2 s: 49, 3 s: 7",
+        "revealCounts": "0 s: 56, 1 s: 16",
+        "requestToPostBlock": {
+          "n": 138,
+          "median": 0.05900001525878906,
+          "mean": 0.10176087289616681,
+          "p90": 0.8889999389648438,
+          "min": -0.7269999980926514,
+          "max": 0.931999921798706
+        },
+        "deadlineToAwardKnown": {
+          "n": 134,
+          "median": 2.6414999961853027,
+          "mean": 2.735022393625174,
+          "p90": 3.1803999662399294,
+          "min": 2.0320000648498535,
+          "max": 4.098999977111816
+        },
+        "revealRetries": 0
+      },
+      "workload": [
+        {
+          "title": "1 auction, 2 bidders (from section 3)",
+          "auctions": 10,
+          "awardedWithAllBids": 10,
+          "awarded": 10,
+          "unawarded": 0,
+          "commitsOk": 20,
+          "revealsOk": 20,
+          "bids": 20,
+          "endToEnd": {
+            "n": 10,
+            "median": 22.408,
+            "mean": 22.512700000000002,
+            "p90": 23.0374,
+            "min": 22.007,
+            "max": 23.266
+          },
+          "endToEndAnyOutcome": {
+            "n": 10,
+            "median": 22.408,
+            "mean": 22.512700000000002,
+            "p90": 23.0374,
+            "min": 22.007,
+            "max": 23.266
+          },
+          "window": 10,
+          "batches": 10,
+          "transactionsPerBatch": 7,
+          "blocksForBids": 2,
+          "blocksForTenders": 1,
+          "maxCommitLag": 3,
+          "maxRevealLag": 1
+        },
+        {
+          "title": "1 auction, 5 bidders",
+          "auctions": 6,
+          "awardedWithAllBids": 6,
+          "awarded": 6,
+          "unawarded": 0,
+          "commitsOk": 30,
+          "revealsOk": 30,
+          "bids": 30,
+          "endToEnd": {
+            "n": 6,
+            "median": 22.319000000000003,
+            "mean": 22.292833333333334,
+            "p90": 22.7145,
+            "min": 21.639,
+            "max": 22.74
+          },
+          "endToEndAnyOutcome": {
+            "n": 6,
+            "median": 22.319000000000003,
+            "mean": 22.292833333333334,
+            "p90": 22.7145,
+            "min": 21.639,
+            "max": 22.74
+          },
+          "window": 10,
+          "batches": 6,
+          "transactionsPerBatch": 13,
+          "blocksForBids": 2,
+          "blocksForTenders": 1,
+          "maxCommitLag": 3,
+          "maxRevealLag": 1
+        },
+        {
+          "title": "1 auction, 10 bidders",
+          "auctions": 6,
+          "awardedWithAllBids": 6,
+          "awarded": 6,
+          "unawarded": 0,
+          "commitsOk": 60,
+          "revealsOk": 60,
+          "bids": 60,
+          "endToEnd": {
+            "n": 6,
+            "median": 22.2815,
+            "mean": 22.421166666666668,
+            "p90": 22.828,
+            "min": 22.138,
+            "max": 23.009
+          },
+          "endToEndAnyOutcome": {
+            "n": 6,
+            "median": 22.2815,
+            "mean": 22.421166666666668,
+            "p90": 22.828,
+            "min": 22.138,
+            "max": 23.009
+          },
+          "window": 10,
+          "batches": 6,
+          "transactionsPerBatch": 23,
+          "blocksForBids": 2,
+          "blocksForTenders": 1,
+          "maxCommitLag": 2,
+          "maxRevealLag": 1
+        },
+        {
+          "title": "5 auctions at once, 5 bidders each",
+          "auctions": 10,
+          "awardedWithAllBids": 10,
+          "awarded": 10,
+          "unawarded": 0,
+          "commitsOk": 50,
+          "revealsOk": 50,
+          "bids": 50,
+          "endToEnd": {
+            "n": 10,
+            "median": 22.691000000000003,
+            "mean": 22.6492,
+            "p90": 22.804199999999998,
+            "min": 22.381,
+            "max": 22.806
+          },
+          "endToEndAnyOutcome": {
+            "n": 10,
+            "median": 22.691000000000003,
+            "mean": 22.6492,
+            "p90": 22.804199999999998,
+            "min": 22.381,
+            "max": 22.806
+          },
+          "window": 10,
+          "batches": 2,
+          "transactionsPerBatch": 65,
+          "blocksForBids": 2,
+          "blocksForTenders": 1,
+          "maxCommitLag": 3,
+          "maxRevealLag": 1
+        },
+        {
+          "title": "10 auctions at once, 5 bidders each",
+          "auctions": 20,
+          "awardedWithAllBids": 20,
+          "awarded": 20,
+          "unawarded": 0,
+          "commitsOk": 100,
+          "revealsOk": 100,
+          "bids": 100,
+          "endToEnd": {
+            "n": 20,
+            "median": 23.5415,
+            "mean": 23.345799999999997,
+            "p90": 24.0001,
+            "min": 22.085,
+            "max": 24.01
+          },
+          "endToEndAnyOutcome": {
+            "n": 20,
+            "median": 23.5415,
+            "mean": 23.345799999999997,
+            "p90": 24.0001,
+            "min": 22.085,
+            "max": 24.01
+          },
+          "window": 10,
+          "batches": 2,
+          "transactionsPerBatch": 130,
+          "blocksForBids": 3,
+          "blocksForTenders": 2,
+          "maxCommitLag": 3,
+          "maxRevealLag": 1
+        },
+        {
+          "title": "20 auctions at once, 5 bidders each",
+          "auctions": 20,
+          "awardedWithAllBids": 20,
+          "awarded": 20,
+          "unawarded": 0,
+          "commitsOk": 100,
+          "revealsOk": 100,
+          "bids": 100,
+          "endToEnd": {
+            "n": 20,
+            "median": 23.488,
+            "mean": 23.3649,
+            "p90": 23.4956,
+            "min": 22.27,
+            "max": 23.791
+          },
+          "endToEndAnyOutcome": {
+            "n": 20,
+            "median": 23.488,
+            "mean": 23.3649,
+            "p90": 23.4956,
+            "min": 22.27,
+            "max": 23.791
+          },
+          "window": 10,
+          "batches": 1,
+          "transactionsPerBatch": 260,
+          "blocksForBids": 4,
+          "blocksForTenders": 2,
+          "maxCommitLag": 3,
+          "maxRevealLag": 1
+        }
+      ],
+      "failures": [
+        {
+          "scenario": "one of five bidders does not reveal",
+          "window": 10,
+          "auctions": 4,
+          "outcomes": "awarded",
+          "endToEnd": {
+            "n": 4,
+            "median": 22.482,
+            "mean": 22.65925,
+            "p90": 23.2898,
+            "min": 22.154,
+            "max": 23.519
+          },
+          "bidsCounted": "4",
+          "bidders": 5,
+          "failedRevealsRecorded": "1",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "neither of two bidders reveals",
+          "window": 10,
+          "auctions": 4,
+          "outcomes": "unawarded",
+          "endToEnd": {
+            "n": 4,
+            "median": 22.898,
+            "mean": 22.879749999999998,
+            "p90": 23.3739,
+            "min": 22.206,
+            "max": 23.517
+          },
+          "bidsCounted": "0",
+          "bidders": 2,
+          "failedRevealsRecorded": "2",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "no bids",
+          "window": 10,
+          "auctions": 4,
+          "outcomes": "unawarded",
+          "endToEnd": {
+            "n": 4,
+            "median": 22.892,
+            "mean": 22.86875,
+            "p90": 23.369,
+            "min": 22.175,
+            "max": 23.516
+          },
+          "bidsCounted": "0",
+          "bidders": 0,
+          "failedRevealsRecorded": "0",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "one of five bids arrives after the commit deadline",
+          "window": 10,
+          "auctions": 4,
+          "outcomes": "awarded",
+          "endToEnd": {
+            "n": 4,
+            "median": 22.897,
+            "mean": 22.874499999999998,
+            "p90": 23.3846,
+            "min": 22.173,
+            "max": 23.531
+          },
+          "bidsCounted": "4",
+          "bidders": 5,
+          "failedRevealsRecorded": "0",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "one of five reveals arrives after the reveal deadline",
+          "window": 10,
+          "auctions": 4,
+          "outcomes": "awarded",
+          "endToEnd": {
+            "n": 4,
+            "median": 23.142,
+            "mean": 23.16775,
+            "p90": 24.0087,
+            "min": 22.171,
+            "max": 24.216
+          },
+          "bidsCounted": "4",
+          "bidders": 5,
+          "failedRevealsRecorded": "1",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        },
+        {
+          "scenario": "hirer absent: a bidder triggers winner determination",
+          "window": 10,
+          "auctions": 4,
+          "outcomes": "awarded",
+          "endToEnd": {
+            "n": 4,
+            "median": 24.9985,
+            "mean": 24.93525,
+            "p90": 25.3367,
+            "min": 24.269,
+            "max": 25.475
+          },
+          "bidsCounted": "5",
+          "bidders": 5,
+          "failedRevealsRecorded": "0",
+          "winnerAsExpected": true,
+          "othersUnaffected": true
+        }
+      ],
+      "settlement": {
+        "n": 125,
+        "median": 2.331,
+        "mean": 9.267143999999998,
+        "p90": 3.176000000000001,
+        "min": 1.755,
+        "max": 90.162
+      },
+      "incidents": {
+        "reverted": 20,
+        "revertedPlanned": 8,
+        "revealsSentTooEarly": 0,
+        "outOfGas": 0,
+        "incompleteAuctions": 0,
+        "unexpectedWinners": 0,
+        "seenLate": 60,
+        "seenLateByMethod": {
+          "revealBid": 50,
+          "verifyDelivery": 10
+        },
+        "seenLateRange": "9.8 to 90.2 s"
+      }
+    }
+  },
+  "mainnets": {
+    "measuredAt": "2026-11-27T19:36:39.231Z",
+    "networks": {
+      "ethereum": {
+        "label": "Ethereum",
+        "rpcUrl": "https://ethereum-rpc.publicnode.com",
+        "blocks": [
+          26508382,
+          26508682
+        ],
+        "mean": 12,
+        "median": 12,
+        "p95": 12,
+        "max": 12
+      },
+      "polygon": {
+        "label": "Polygon PoS",
+        "rpcUrl": "https://gateway.tenderly.co/public/polygon",
+        "blocks": [
+          98068187,
+          98068487
+        ],
+        "mean": 1.5,
+        "median": 2,
+        "p95": 2,
+        "max": 2
+      },
+      "avalanche": {
+        "label": "Avalanche C-Chain",
+        "rpcUrl": "https://avalanche-c-chain-rpc.publicnode.com",
+        "blocks": [
+          101569725,
+          101570025
+        ],
+        "mean": 0.927,
+        "median": 1,
+        "p95": 2,
+        "max": 5
+      }
+    }
+  }
+}

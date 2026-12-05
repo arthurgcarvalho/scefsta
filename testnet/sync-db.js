@@ -2,10 +2,12 @@
 //
 //   node sync-db.js <sepolia|amoy|fuji>
 //
-// 1. The Dapp pairs tender N on chain with patient N+1 in the database.
-//    Tenders posted outside the Dapp (e.g. by e2e.js) have no patient row,
-//    which would shift that pairing for every tender posted afterwards. A
-//    placeholder patient is added for each such tender.
+// 1. The trip record of a tender (its pick-up address and level of care,
+//    which are never put on chain) is the row of the TripRecords table with
+//    the tender's id. For tenders posted by a script the record is in that
+//    script's journal (see trip-record.js) and is copied in here, matched to
+//    its tender by the commitment the tender carries. A tender whose record
+//    is in no journal gets no row: the Dapp lists it without a record.
 // 2. Role accounts from accounts.json that were registered on chain by a
 //    script rather than through the Admin page get a Users row, so they can
 //    log in to the Dapp and use it.
@@ -19,11 +21,8 @@ const { JsonRpcProvider, Contract } = require("ethers");
 const { getNetwork } = require("./networks");
 const { loadAccounts } = require("./accounts");
 const { compile } = require("./compile");
-const { randomProfile, randomCase } = require("./sample-data");
-
-// on-chain TenderStatus -> Patients.status (an unawarded tender leaves the
-// Dapp's lists the way a retracted one does)
-const PATIENT_STATUS = ["accepted", "incoming", "pending", "retracted", "reclaimed", "retracted"];
+const { randomProfile } = require("./sample-data");
+const { levelName, journaledTrips } = require("./trip-record");
 
 // Users rows for the role accounts: [on-chain check, kind of made-up profile
 // (see sample-data.js)]
@@ -71,29 +70,32 @@ async function syncDatabase(networkName) {
   const tenders = await auctions.getAllTenders();
   const db = new DatabaseSync(dbFile);
 
-  const patientExists = db.prepare("SELECT 1 FROM Patients WHERE patientId = ?");
-  const insertPatient = db.prepare(
-    `INSERT INTO Patients (patientId, address, city, state, zipcode, injuries, mechanismOfInjury, severity, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  const journal = journaledTrips(net.name, deployment.auctionsAddress);
+  const storedRecord = db.prepare("SELECT 1 FROM TripRecords WHERE tenderId = ?");
+  const insertRecord = db.prepare(
+    `INSERT INTO TripRecords (tenderId, address, city, state, zipcode, levelOfCare, tripNonce, tripCommitment)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   );
   let patientsAdded = 0;
+  let withoutRecord = 0;
   for (const tender of tenders) {
-    const patientId = Number(tender.tenderId) + 1;
-    if (patientExists.get(patientId)) continue;
-    const details = tender.details;
-    // the chain stores only the severity; the injury details live in the
-    // database, so a made-up case of that severity stands in for them
-    const sample = randomCase(details.severity);
-    insertPatient.run(
-      patientId,
-      details.addr,
-      details.city,
-      details.state,
-      Number(details.zipcode) || 0,
-      sample.injuries,
-      sample.mechanism,
-      details.severity || sample.severity,
-      PATIENT_STATUS[Number(tender.status)]
+    const tenderId = Number(tender.tenderId);
+    if (storedRecord.get(tenderId)) continue;
+    // the chain has the commitment and nothing of the record
+    const record = journal.get(tender.details.tripCommitment.toLowerCase());
+    if (!record) {
+      withoutRecord++;
+      continue;
+    }
+    insertRecord.run(
+      tenderId,
+      record.place.address,
+      record.place.city,
+      record.place.state,
+      String(record.place.zipcode),
+      levelName(record.levelOfCare),
+      record.nonce,
+      tender.details.tripCommitment
     );
     patientsAdded++;
   }
@@ -117,7 +119,8 @@ async function syncDatabase(networkName) {
 
   db.close();
   console.log(
-    `${net.label}: ${tenders.length} tender(s) on chain; added ${patientsAdded} placeholder patient(s) ` +
+    `${net.label}: ${tenders.length} tender(s) on chain; added ${patientsAdded} trip record(s)` +
+      `${withoutRecord ? ` (${withoutRecord} tender(s) have no record on this machine)` : ""} ` +
       `and ${usersAdded} role user(s) to ${path.basename(dbFile)}`
   );
 }

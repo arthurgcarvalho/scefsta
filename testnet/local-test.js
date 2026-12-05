@@ -7,12 +7,14 @@
 // commitment binds, the commit / reveal / winner-determination deadlines,
 // lowest bid wins whatever the order of the reveals, retraction only before
 // the commit deadline, the record of failed reveals and the suspension it
-// leads to, and the payouts (no deposit or penalty anywhere).
+// leads to, the payouts (no deposit or penalty anywhere), and that a tender
+// puts a commitment to its trip record on chain and never the record itself.
 const assert = require("assert");
 const ganache = require("ganache");
-const { BrowserProvider, ContractFactory, ZeroAddress, ZeroHash } = require("ethers");
+const { BrowserProvider, ContractFactory, ZeroAddress, ZeroHash, hexlify, toUtf8Bytes } = require("ethers");
 const { compile } = require("./compile");
 const { commitmentOf, sealedBid } = require("./sealed-bid");
+const { sealedTrip, tripCommitmentOf } = require("./trip-record");
 
 const MAX_BID = 100000n;
 const AUCTION = 100; // seconds of bidding (Tc)
@@ -77,12 +79,16 @@ const eventsOf = (receipt, name) =>
     })
     .filter((parsed) => parsed && parsed.name === name);
 
+// the trip record of the test tenders: it never leaves this script
+const PLACE = { address: "1 Example St", city: "Sampletown", state: "Nevada", zipcode: "10001" };
+const STRETCHER = "Stretcher"; // the level of care: part of the record, like the address
+
 async function postTender(poster = hirer, deliveryTime = DELIVERY, revealTime = REVEAL) {
   const id = BigInt((await auctions.getAllTenders()).length);
   await send(
     auctions
       .connect(poster)
-      .postTender(AUCTION, revealTime, deliveryTime, "1 Example St", "Sampletown", "Nevada", "10001", "Low", [facility.address], { value: MAX_BID }),
+      .postTender(AUCTION, revealTime, deliveryTime, sealedTrip(PLACE, STRETCHER).commitment, [facility.address], { value: MAX_BID }),
     "postTender"
   );
   return id;
@@ -123,6 +129,55 @@ const tests = {
     }
     assert.equal(await accounts.superAdmin(), admin.address);
     assert.equal(await accounts.isAdmin(admin.address), true);
+  },
+
+  "a tender puts a commitment to the trip record on chain, never the record": async () => {
+    const trip = sealedTrip(PLACE, STRETCHER);
+    const id = BigInt((await auctions.getAllTenders()).length);
+    const receipt = await send(
+      auctions.connect(hirer).postTender(AUCTION, REVEAL, DELIVERY, trip.commitment, [facility.address], { value: MAX_BID })
+    );
+    const details = (await tenderOf(id)).details;
+    assert.equal(details.tripCommitment, trip.commitment);
+    // whoever is given the record and the nonce can check them against the
+    // tender: the address and the level of care, each part of it
+    assert.equal(tripCommitmentOf(PLACE, STRETCHER, trip.nonce), details.tripCommitment);
+    assert.notEqual(tripCommitmentOf({ ...PLACE, address: "2 Example St" }, STRETCHER, trip.nonce), details.tripCommitment);
+    assert.notEqual(tripCommitmentOf({ ...PLACE, zipcode: "10002" }, STRETCHER, trip.nonce), details.tripCommitment);
+    assert.notEqual(tripCommitmentOf(PLACE, "Wheelchair", trip.nonce), details.tripCommitment);
+    assert.notEqual(tripCommitmentOf(PLACE, STRETCHER, trip.nonce + 1n), details.tripCommitment);
+    // the same record gives an unrelated commitment each time: nothing to guess from
+    assert.notEqual(sealedTrip(PLACE, STRETCHER).commitment, trip.commitment);
+
+    // neither the tender nor the contract's interface has a place for an
+    // address, a level of care or the patient's condition
+    const sensitive = /addr|street|city|state|zip|severity|injur|patient|care|level/i;
+    assert.deepEqual(Object.keys(details.toObject()).filter((field) => sensitive.test(field)), []);
+    // (the interface is full of the word "address", so that one is left out)
+    const named = /street|city|zip|severity|injur|patient|care|level/i;
+    assert.deepEqual(
+      auctions.interface.fragments.map((fragment) => fragment.format("full")).filter((text) => named.test(text)),
+      []
+    );
+    const inputs = auctions.interface.getFunction("postTender").inputs.map((input) => `${input.type} ${input.name}`);
+    assert.deepEqual(inputs, [
+      "uint256 timeLimit",
+      "uint256 revealTime",
+      "uint256 deliveryTime",
+      "bytes32 tripCommitment",
+      "address[] allowedHospitals",
+    ]);
+    // and no part of the record is in what was sent to the chain
+    const sent = (await provider.getTransaction(receipt.hash)).data.toLowerCase();
+    for (const part of [...Object.values(PLACE), STRETCHER]) {
+      assert.ok(!sent.includes(hexlify(toUtf8Bytes(part)).slice(2)), `"${part}" is in the transaction`);
+    }
+
+    await reverts(
+      auctions.connect(hirer).postTender.staticCall(AUCTION, REVEAL, DELIVERY, ZeroHash, [facility.address], { value: MAX_BID }),
+      "Empty trip commitment"
+    );
+    await send(auctions.connect(hirer).retractTender(id));
   },
 
   "participation is public, bids are not: bidder list and commitments only": async () => {

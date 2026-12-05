@@ -19,6 +19,10 @@ contract AuctionGasTest is Test {
     address initiator;
     address hospital;
     address[] allowedHospitals;
+
+    // A tender carries a commitment to its trip record, never the record. The
+    // contract only stores it, so any non-zero value serves these tests.
+    bytes32 constant TRIP_COMMITMENT = keccak256("a trip record, kept off chain");
     
     // tender post variables
     uint256 tender;
@@ -54,16 +58,12 @@ contract AuctionGasTest is Test {
         uint256 revealDate;
         uint256 dueDate;
         uint256 deliveryDate;
-        string addr;
-        string city;
-        string state;
-        string zipcode;
+        bytes32 tripCommitment;
         address[] allowedHospitals;
         uint256 maxBid;
 
         address[] bidders;
         uint256 finalBid;
-        string severity;
     }
 
     // struct to hold tender information
@@ -114,7 +114,7 @@ contract AuctionGasTest is Test {
         for (uint256 i = 0; i < 100; i++) {
             // auction functions
             hoax(initiator, 100000 ether);
-            tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, "311 Thatcher Loop", "Oxford", "Ohio", "45056", "High", allowedHospitals);
+            tender = auc.postTender{value: 10000}(timeLimit, revealTime, deliveryTime, TRIP_COMMITMENT, allowedHospitals);
 
             
             /* Do this independenlty of all auction functions below */

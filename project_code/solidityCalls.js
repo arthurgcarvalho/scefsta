@@ -68,7 +68,7 @@ export const checkPolice = async (account, provider) => {
 };
 
 /**
- * Checks if user is a verified EMS entity.
+ * Checks if user is a registered transportation provider.
  * @param {*} account Wallet ID
  * @returns
  */
@@ -112,12 +112,13 @@ export const getAllTenders = async (provider) => {
 
       // tender details
       updatedTender["walletId"] = tender[0]["tenderPoster"];
-      updatedTender["patientLocation"] =
-        tender[0]["addr"] +
-        ", " +
-        tender[0]["city"] +
-        ", " +
-        tender[0]["state"];
+      // The pick-up location and the level of care are not on chain: the
+      // tender carries only a commitment to the trip record. The pages fill
+      // in both from the backend database, as far as it shows them to the
+      // account that is logged in (tripRecord.js).
+      updatedTender["tripCommitment"] = tender[0]["tripCommitment"];
+      updatedTender["levelOfCare"] = "";
+      updatedTender["patientLocation"] = "";
       // get the dates
       var postDate = new Date(
         parseInt(tender[0]["postDate"]["_hex"], 16) * 1000

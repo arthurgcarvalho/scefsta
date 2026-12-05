@@ -1,7 +1,11 @@
 // End-to-end check of the deployed contracts on a live testnet, driving every
 // role from the paper with the accounts in accounts.json:
 //
-//   node e2e.js <sepolia|amoy|fuji>
+//   node e2e.js <sepolia|amoy|fuji> [trips.json]
+//
+// trips.json is optional: the pick-up addresses and levels of care to use for
+// the five tenders, as [{ place, levelOfCare }, ...] in the order A to E,
+// instead of made-up ones (migrate.js uses it to re-create a deployment).
 //
 // The superAdmin registers the role accounts (if needed) and, for the length
 // of the run, sets a strict reveal policy (one failed reveal suspends, for a
@@ -15,7 +19,8 @@
 //   tender C  retracted during the bidding period
 //   tender D  delivered late -> winner still paid its bid
 //   tender E  nobody bids -> closed as unawarded, the initiator is refunded
-// It checks the deadlines, every payout and that the contract ends up holding
+// It checks that a tender puts a commitment on chain and never the pick-up
+// address, the deadlines, every payout and that the contract ends up holding
 // nothing from the run, restores the reveal policy, and prints the gas used
 // per call (compare Table 6 of the paper).
 const {
@@ -24,17 +29,21 @@ const {
   Contract,
   NonceManager,
   ZeroAddress,
+  ZeroHash,
+  hexlify,
+  toUtf8Bytes,
   parseEther,
   formatEther,
 } = require("ethers");
 const fs = require("fs");
 const path = require("path");
-const { getNetwork } = require("./networks");
+const { getNetwork, feeOverrides } = require("./networks");
 const { loadAccounts } = require("./accounts");
 const { compile } = require("./compile");
 const { syncDatabase } = require("./sync-db");
 const { sealedBid } = require("./sealed-bid");
-const { randomAddress, randomSeverity } = require("./sample-data");
+const { randomAddress } = require("./sample-data");
+const { newTrip, tripCommitmentOf, LEVELS_OF_CARE } = require("./trip-record");
 
 const MAX_BID = 100000n; // wei placed in escrow by the hirer
 const LOW_BID = 60000n;
@@ -46,6 +55,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const now = () => Math.floor(Date.now() / 1000);
 const gasReport = [];
 let provider;
+let net;
 
 async function waitUntil(timestamp, label) {
   const seconds = timestamp - now();
@@ -68,7 +78,7 @@ async function send(label, contract, method, args = [], overrides = {}, retrySec
   const deadline = Date.now() + retrySeconds * 1000;
   for (;;) {
     try {
-      const tx = await contract[method](...args, overrides);
+      const tx = await contract[method](...args, { ...(await feeOverrides(net, provider)), ...overrides });
       const receipt = await tx.wait();
       gasReport.push({ method, gasUsed: receipt.gasUsed, fee: receipt.fee });
       console.log(`  ✓ ${label} (${method}, gas ${receipt.gasUsed}, tx ${tx.hash})`);
@@ -121,7 +131,7 @@ async function check(label, read, expected) {
 }
 
 async function main() {
-  const net = getNetwork(process.argv[2]);
+  net = getNetwork(process.argv[2]);
   const deployment = JSON.parse(
     fs.readFileSync(path.join(__dirname, "deployments.json"), "utf8")
   )[net.name];
@@ -144,9 +154,11 @@ async function main() {
   const auctions = new Contract(deployment.auctionsAddress, artifacts.Auctions.abi, provider);
   // long enough for the posts and bids, and then the reveals, to be mined
   // before each period ends
+  // (on Amoy the transactions wait while the base fee is high, which can take
+  // six or seven minutes: see networks.js)
   const slow = net.name === "sepolia";
-  const auctionTime = slow ? 120 : 60;
-  const revealTime = slow ? 90 : 60;
+  const auctionTime = net.fees ? 900 : slow ? 120 : 60;
+  const revealTime = net.fees ? 900 : slow ? 90 : 60;
   // the reveal policy during the run: one failed reveal suspends
   const suspension = slow ? 60 : 30;
   const testPolicy = [1n, 3600n, BigInt(suspension)];
@@ -191,30 +203,29 @@ async function main() {
       })
       .filter((parsed) => parsed && parsed.name === name);
   const failedReveals = async (role) => (await auctions.getFailedReveals(address(role))).length;
-  // a made-up pickup address per tender; the street lines must differ, because
-  // new tenders are told apart by them
-  const places = [];
-  const newPlace = () => {
-    for (;;) {
-      const place = randomAddress();
-      if (!places.some((other) => other.address === place.address)) {
-        places.push(place);
-        return place;
-      }
-    }
+  // The trip record of each tender: a made-up pick-up address (or the given
+  // one) and a level of care. Only a commitment to the two goes to the
+  // contract; the record is noted in this deployment's journal and ends up in
+  // the backend database (see trip-record.js).
+  const given = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], "utf8")) : [];
+  const trip = {}; // tender name -> { place, levelOfCare, nonce, commitment }
+  const newTripFor = (name) => {
+    const preset = given["ABCDE".indexOf(name)] || {};
+    trip[name] = newTrip(net.name, deployment.auctionsAddress, preset.place || randomAddress(), preset.levelOfCare);
+    return trip[name];
   };
-  const postArgs = (place, auction, reveal, deliveryTime) => [
+  const postArgs = (record, auction, reveal, deliveryTime) => [
     auction, reveal, deliveryTime,
-    place.address, place.city, place.state, place.zipcode,
-    randomSeverity(), [address("facility")],
+    record.commitment, [address("facility")],
   ];
-  // finds the ids of newly posted tenders (re-reading if a node is still behind)
+  // finds the ids of newly posted tenders by their commitments (re-reading if
+  // a node is still behind)
   let tenders;
   const assignIds = async (specs, firstId) => {
     for (let attempt = 0; attempt < 10; attempt++) {
       tenders = await auctions.getAllTenders();
-      for (const [name, [place]] of Object.entries(specs)) {
-        id[name] = tenders.findIndex((t, index) => index >= firstId && t.details.addr === place.address);
+      for (const [name, [record]] of Object.entries(specs)) {
+        id[name] = tenders.findIndex((t, index) => index >= firstId && t.details.tripCommitment === record.commitment);
       }
       if (Object.keys(specs).every((name) => id[name] >= 0)) return;
       await sleep(3000);
@@ -272,26 +283,70 @@ async function main() {
     console.log("\n2. Transportation hirer posts four tenders (payment held in escrow)");
     let firstId = (await auctions.getAllTenders()).length;
     const specs = {
-      A: [newPlace(), 1800],
-      B: [newPlace(), SHORT_DELIVERY],
-      C: [newPlace(), 1800],
-      D: [newPlace(), SHORT_DELIVERY],
+      A: [newTripFor("A"), 1800],
+      B: [newTripFor("B"), SHORT_DELIVERY],
+      C: [newTripFor("C"), 1800],
+      D: [newTripFor("D"), SHORT_DELIVERY],
     };
+    await expectRevert(
+      "a tender without a trip commitment is rejected",
+      () =>
+        auctions
+          .connect(initiator)
+          .postTender.staticCall(auctionTime, revealTime, 1800, ZeroHash, [address("facility")], { value: MAX_BID }),
+      "Empty trip commitment"
+    );
     // posted together so that all four auctions close at (nearly) the same time
+    const posted = {};
     await Promise.all(
-      Object.entries(specs).map(([name, [place, deliveryTime]]) =>
-        send(
+      Object.entries(specs).map(async ([name, [record, deliveryTime]]) => {
+        posted[name] = await send(
           `post tender ${name}`,
           auctions.connect(initiator),
           "postTender",
-          postArgs(place, auctionTime, revealTime, deliveryTime),
+          postArgs(record, auctionTime, revealTime, deliveryTime),
           { value: MAX_BID }
-        )
-      )
+        );
+      })
     );
     await assignIds(specs, firstId);
     console.log(`  tender ids: ${Object.entries(id).map(([n, i]) => `${n}=${i}`).join(", ")}`);
     await check("escrow holds the four payments", escrowGrowth, 4n * MAX_BID);
+    await check(
+      "the tender holds a commitment that the trip record and its nonce open",
+      async () => (await tender("A")()).details.tripCommitment,
+      tripCommitmentOf(trip.A.place, trip.A.levelOfCare, trip.A.nonce)
+    );
+    await check(
+      "and that another address or another level of care does not open",
+      async () => {
+        const committed = (await tender("A")()).details.tripCommitment;
+        const otherLevel = (trip.A.levelOfCare + 1) % LEVELS_OF_CARE.length;
+        const otherPlace = { ...trip.A.place, address: trip.A.place.address + " B" };
+        return [
+          tripCommitmentOf(trip.A.place, otherLevel, trip.A.nonce),
+          tripCommitmentOf(otherPlace, trip.A.levelOfCare, trip.A.nonce),
+        ].filter((other) => other === committed).length;
+      },
+      0
+    );
+    await check(
+      "the tender has no field for an address, a level of care or the patient's condition",
+      async () =>
+        Object.keys((await tender("A")()).details.toObject())
+          .filter((field) => /addr|city|state|zip|severity|care|level/i.test(field))
+          .join(","),
+      ""
+    );
+    await check(
+      "no part of the trip record is in the transaction that posted the tender",
+      async () => {
+        const data = (await provider.getTransaction(posted.A.hash)).data.toLowerCase();
+        return [...Object.values(trip.A.place), LEVELS_OF_CARE[trip.A.levelOfCare]]
+          .filter((part) => data.includes(hexlify(toUtf8Bytes(String(part))).slice(2))).length;
+      },
+      0
+    );
     await check(
       "reveal deadline = commit deadline + the reveal period the hirer chose",
       async () => {
@@ -412,7 +467,7 @@ async function main() {
 
     console.log("\n7. A suspended provider cannot bid");
     firstId = (await auctions.getAllTenders()).length;
-    const specE = { E: [newPlace(), SHORT_DELIVERY] };
+    const specE = { E: [newTripFor("E"), SHORT_DELIVERY] };
     // open for bids until well after the suspension has ended
     await send("post tender E", auctions.connect(initiator), "postTender", postArgs(specE.E[0], suspension + 150, 30, SHORT_DELIVERY), { value: MAX_BID });
     await assignIds(specE, firstId);
@@ -494,7 +549,7 @@ async function main() {
   }
   console.log("\nAll end-to-end checks passed.");
 
-  // keep the Dapp's local database paired with the tenders created above
+  // the trip records of the tenders created above go to the backend database
   await syncDatabase(net.name);
 }
 

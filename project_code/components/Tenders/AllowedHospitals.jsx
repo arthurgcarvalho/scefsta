@@ -6,8 +6,9 @@ import { getDistance } from "geolib";
 import axios from "axios";
 
 // Optional: without a TomTom key the facility list still loads, but the
-// distance / travel-time columns stay empty.
-const apiKey = process.env.NEXT_PUBLIC_TOMTOM_API_KEY || "YOUR TOMTOM API KEY";
+// distance / travel-time columns stay empty. With a key, the pick-up address
+// is sent to TomTom to be geocoded, so nothing is sent unless one is set.
+const apiKey = process.env.NEXT_PUBLIC_TOMTOM_API_KEY;
 
 export const AllowedHospitals = ({
   address,
@@ -76,6 +77,7 @@ export const AllowedHospitals = ({
 
   useEffect(() => {
     fetchHospitals();
+    if (!apiKey) return;
     convertAddressToCoordinates(fullAddress)
       .then((cords) => {
         setTenderLatitude(cords[0]);

@@ -27,8 +27,8 @@ export default function InitiatorHandler({data, popUpChecked}) {
     }
 
     const emergencyColumns = [
-        { field: 'policeDept', headerName: 'Police Department', width: 225, sortable: true},
-        { field: 'stationNumber', headerName: 'Station', width: 80,  sortable: false},
+        { field: 'policeDept', headerName: 'Organization', width: 225, sortable: true},
+        { field: 'stationNumber', headerName: 'Unit', width: 80,  sortable: false},
         { field: 'address', headerName: 'Address', width: 225, sortable: true},
         { field: 'city', headerName: 'City', width: 120, sortable: true},
         { field: 'state', headerName: 'State', width: 100, sortable: true},
@@ -60,7 +60,7 @@ export default function InitiatorHandler({data, popUpChecked}) {
     return (
         <jsx>
             <div style={{ height: 400, width: '100%' }}>
-                <h2 className={stylesP.headingText}>Emergency Initiators</h2>
+                <h2 className={stylesP.headingText}>Organization Initiators</h2>
                 <InitiatorDataGrids data={emergencyArr} popUpChecked={popUpChecked} columns={emergencyColumns} type={"emergency"}/>
             </div>   
             

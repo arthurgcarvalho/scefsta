@@ -133,7 +133,8 @@ function main() {
   ], { quiet: true });
 
   // 4. First deployment for this contract: start from the local database, so
-  //    the hosted app knows the same users and patients as the local one
+  //    the hosted app knows the same users, trip records and stored bids as
+  //    the local one
   const { sqliteFile } = require(path.join(root, "backend-api", "db.js"));
   process.env.NETWORK = NETWORK;
   const localDb = sqliteFile();
